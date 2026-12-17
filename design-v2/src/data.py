@@ -62,7 +62,7 @@ def price_ld(key):
 REVIEWS=[]
 # Демонстрационные отзывы для просмотра дизайна (src/reviews_demo.py), на сайте помечены «Пример».
 # Перед публикацией поставить False и заполнить REVIEWS настоящими отзывами.
-SHOW_DEMO_REVIEWS=True
+SHOW_DEMO_REVIEWS=False
 if SHOW_DEMO_REVIEWS and not REVIEWS:
     from reviews_demo import DEMO_REVIEWS
     REVIEWS=[{**r,'demo':True} for r in DEMO_REVIEWS]
