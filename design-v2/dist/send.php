@@ -22,6 +22,7 @@ $CONFIG = [
     'min_fill_ms'=> 1500,   // быстрее человек форму не заполнит
     'rate_limit' => 5,      // заявок с одного IP
     'rate_window'=> 600,    // за 10 минут
+    'global_limit'=> 60,    // заявок со всех IP за час: предел, если бот меняет адреса
 ];
 if (is_file(__DIR__ . '/send-config.php')) {
     $CONFIG = array_replace($CONFIG, (array) require __DIR__ . '/send-config.php');
@@ -66,22 +67,24 @@ function clean_phone($value)
     return strlen($digits) >= 10 && strlen($digits) <= 15 ? '+' . $digits : null;
 }
 
-/* Не больше rate_limit заявок с одного IP за rate_window секунд. Учёт в файле во временной папке. */
-function rate_limited(array $config, $record)
+/*
+  Лимит: проверка и запись заявки в одном шаге под блокировкой файла, поэтому
+  параллельные запросы не проскочат лимит. Учёт во временной папке хостинга.
+*/
+function take_slot($key, $limit, $window)
 {
-    $file = sys_get_temp_dir() . '/acg-send-' . md5(client_ip()) . '.json';
-    $handle = @fopen($file, 'c+');
+    $handle = @fopen(sys_get_temp_dir() . '/acg-send-' . md5($key) . '.json', 'c+');
     if (!$handle) {
-        return false;
+        return true;
     }
     flock($handle, LOCK_EX);
     $now = time();
     $times = json_decode(stream_get_contents($handle), true);
-    $times = array_values(array_filter(is_array($times) ? $times : [], function ($t) use ($now, $config) {
-        return $now - (int) $t < $config['rate_window'];
+    $times = array_values(array_filter(is_array($times) ? $times : [], function ($t) use ($now, $window) {
+        return $now - (int) $t < $window;
     }));
-    $limited = count($times) >= $config['rate_limit'];
-    if ($record && !$limited) {
+    $free = count($times) < $limit;
+    if ($free) {
         $times[] = $now;
         ftruncate($handle, 0);
         rewind($handle);
@@ -89,7 +92,7 @@ function rate_limited(array $config, $record)
     }
     flock($handle, LOCK_UN);
     fclose($handle);
-    return $limited;
+    return $free;
 }
 
 /* Список загруженных фото после проверки: размер, количество, настоящий тип по содержимому. */
@@ -187,14 +190,19 @@ $elapsed = isset($_POST['elapsed']) ? (int) $_POST['elapsed'] : 0;
 if ($elapsed < $CONFIG['min_fill_ms']) {
     fail(422, 'Проверьте номер телефона и нажмите кнопку ещё раз.');
 }
-if (rate_limited($CONFIG, false)) {
-    fail(429, 'Слишком много заявок подряд. Подождите 10 минут или ' . mb_strtolower(CALL_US, 'UTF-8'));
-}
 $phone = clean_phone(isset($_POST['phone']) ? $_POST['phone'] : '');
 if (!$phone) {
     fail(422, 'Введите телефон с кодом, например +375 29 123-45-67.');
 }
 $photos = checked_photos($CONFIG);
+// Место в лимите занимаем только для заявки, прошедшей проверки, и до отправки письма.
+if (!take_slot('ip:' . client_ip(), $CONFIG['rate_limit'], $CONFIG['rate_window'])) {
+    fail(429, 'Слишком много заявок подряд. Подождите 10 минут или ' . mb_strtolower(CALL_US, 'UTF-8'));
+}
+if (!take_slot('all', $CONFIG['global_limit'], 3600)) {
+    error_log('send.php: превышен общий лимит заявок за час');
+    fail(429, 'Сейчас заявки временно не принимаются. ' . CALL_US);
+}
 $note = mb_substr(trim(strip_tags(isset($_POST['pos-name']) ? $_POST['pos-name'] : 'Форма на сайте')), 0, 120, 'UTF-8');
 $page = filter_var(isset($_POST['page']) ? $_POST['page'] : '', FILTER_VALIDATE_URL) ?: '';
 
@@ -232,5 +240,4 @@ try {
     fail(502, 'Письмо не отправилось. Попробуйте ещё раз через минуту или ' . mb_strtolower(CALL_US, 'UTF-8'));
 }
 
-rate_limited($CONFIG, true);
 reply(200, ['ok' => true]);
