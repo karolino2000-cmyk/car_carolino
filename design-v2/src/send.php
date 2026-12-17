@@ -22,7 +22,8 @@ $CONFIG = [
     'min_fill_ms'=> 1500,   // быстрее человек форму не заполнит
     'rate_limit' => 5,      // заявок с одного IP
     'rate_window'=> 600,    // за 10 минут
-    'global_alert'=> 60,    // заявок со всех IP за час: выше этого пишем предупреждение в лог, но никому не отказываем
+    'global_alert'=> 60,    // заявок со всех IP за час: выше этого раз в час пишем предупреждение в лог
+    'global_max' => 300,    // жёсткий потолок в час: защищает ящик и почтовую квоту хостинга от завала
 ];
 if (is_file(__DIR__ . '/send-config.php')) {
     $CONFIG = array_replace($CONFIG, (array) require __DIR__ . '/send-config.php');
@@ -54,11 +55,20 @@ function client_ip()
     return isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '0.0.0.0';
 }
 
-/* Ключ для лимита: IPv4 целиком, IPv6 по подсети /64, которую обычно получает один абонент. */
+/*
+  Ключ для лимита: IPv4 целиком, IPv6 по подсети /64, которую обычно получает один абонент.
+  IPv4, записанный как IPv6 (::ffff:a.b.c.d и NAT64 64:ff9b::a.b.c.d), считается по самому IPv4,
+  иначе все такие клиенты попали бы в одну общую подсеть.
+*/
 function ip_key($ip)
 {
     $bin = @inet_pton($ip);
-    return $bin !== false && strlen($bin) === 16 ? bin2hex(substr($bin, 0, 8)) . '::/64' : $ip;
+    if ($bin === false || strlen($bin) !== 16) {
+        return $ip;
+    }
+    $mapped = substr($bin, 0, 12) === str_repeat("\0", 10) . "\xff\xff";
+    $nat64 = substr($bin, 0, 12) === "\x00\x64\xff\x9b" . str_repeat("\0", 8);
+    return $mapped || $nat64 ? inet_ntop(substr($bin, 12)) : bin2hex(substr($bin, 0, 8)) . '::/64';
 }
 
 /* Телефон: белорусский номер или международный от 10 до 15 цифр. Возвращает +цифры или null. */
@@ -206,8 +216,12 @@ $photos = checked_photos($CONFIG);
 if (!take_slot('ip:' . ip_key(client_ip()), $CONFIG['rate_limit'], $CONFIG['rate_window'])) {
     fail(429, 'Слишком много заявок подряд. Подождите 10 минут или ' . mb_strtolower(CALL_US, 'UTF-8'));
 }
-// Общий счётчик только сигнализирует: отказ всем подряд позволил бы боту закрыть форму для клиентов.
-if (!take_slot('all', $CONFIG['global_alert'], 3600)) {
+// Общий счётчик: до global_alert молча, выше раз в час предупреждение в лог, выше global_max отказ.
+// Потолок намного выше обычного числа заявок, чтобы бот не мог легко закрыть форму для клиентов.
+if (!take_slot('all', $CONFIG['global_max'], 3600)) {
+    fail(429, 'Сейчас заявки временно не принимаются. ' . CALL_US);
+}
+if (!take_slot('all-alert', $CONFIG['global_alert'], 3600) && take_slot('all-alert-log', 1, 3600)) {
     error_log('send.php: больше ' . $CONFIG['global_alert'] . ' заявок за час, возможна атака ботов');
 }
 $note = mb_substr(trim(strip_tags(isset($_POST['pos-name']) ? $_POST['pos-name'] : 'Форма на сайте')), 0, 120, 'UTF-8');
