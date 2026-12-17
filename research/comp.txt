@@ -1,0 +1,218 @@
+
+# https://color-boost.by/remont-posle-dtp-v-grodno-poshagovyi-plan-ot-color-boost | 200 0.395352 25088
+ T: Ремонт после ДТП в Гродно — восстановление кузова шаг за шагом 
+ D: Полный план ремонта после аварии: диагностика, стапель, сварка, покраска и полировка. Color Boost Гродно восстанавливает автомобили безопасно и качественно. 
+ H1: ['Ремонт после ДТП в Гродно: пошаговый план от Color Boost'] 
+ H2: ['Если вы недавно попали в ДТП или хотите заранее узнать, сколько будет ']
+  {'words': 623, 'h3n': 2, 'prices': 0, 'types': [], 'micro': ['ImageObject'], 'form': True, 'file': True, 'viber': True, 'tg': True, 'wa': True, 'reviews': False, 'beforeafter': False, 'insur': 0, 'dtp': 8, 'calc': False, 'guar': True, 'links': 15, 'imgs': 4}
+
+# https://color-boost.by/ | 200 0.328366 32976
+ T: COLOR BOOST — Кузовной ремонт и покраска автомобиля в Гродно 
+ D: Профессиональный кузовной ремонт, покраска авто, удаление вмятин и восстановление после ДТП в Гродно. Современное оборудование, оригинальные материалы и гарантия качества. 
+ H1: ['Качественный кузовной ремонт в Гродно'] 
+ H2: []
+  {'words': 1147, 'h3n': 2, 'prices': 0, 'types': [], 'micro': ['ImageObject'], 'form': True, 'file': True, 'viber': True, 'tg': True, 'wa': True, 'reviews': False, 'beforeafter': False, 'insur': 0, 'dtp': 7, 'calc': False, 'guar': True, 'links': 25, 'imgs': 39}
+
+# https://color-boost.by/stapelnye-raboty | 200 0.393536 26015
+ T: Стапельные работы Гродно, восстановление геометрии кузова 
+ D: Точные стапельные работы в Гродно. Восстановление геометрии кузова 3D. Опытные мастера, гарантия на структурный ремонт. Прозрачная цена. 
+ H1: ['Стапельные Работы в Гродно – Восстановление Геометрии Кузова с Гарантией Безопасности'] 
+ H2: ['Требуется восстановление геометрии? Приезжайте на диагностику! Получит']
+  {'words': 392, 'h3n': 2, 'prices': 0, 'types': [], 'micro': ['ImageObject'], 'form': True, 'file': True, 'viber': True, 'tg': True, 'wa': True, 'reviews': False, 'beforeafter': False, 'insur': 0, 'dtp': 3, 'calc': False, 'guar': True, 'links': 14, 'imgs': 12}
+
+# https://pokraska-grodno.by/ | 200 0.534373 25626
+ T: Станция кузовного ремонта Pokraska-Grodno.by "АвтоГерТа" 
+ D: Кузовной ремонт легкового и коммерческого транспорта, ремонт вмятин, покраска авто в камере, восстановление геометрии кузова, сварочные и рихтовочные работы, ремонт дверей, бамперов, капотов и пластиковых деталей кузова в Гродно. 
+ H1: [] 
+ H2: ['Кузовной ремонт', 'покраска автомобиля', 'Беспокрасочное удаление вмятин', 'Ремонт после дтп / по страховке', 'Востановление геометрии кузова', 'Подготовка к покраске', 'Покраска в покрасочной камере', 'Покраска коммерческого транспорта', 'Сварка порогов, лонжеронов, арок', 'Полировка кузова, фар, стекла', 'Преимущества работы с кузовной мастерской Pokraska-Grodno.by ГерТа', 'Схема проезда', 'Гродно ул.Куйбышева д.8', 'Узнай цену на ремонт']
+  {'words': 823, 'h3n': 5, 'prices': 0, 'types': [], 'micro': [], 'form': False, 'file': False, 'viber': False, 'tg': False, 'wa': False, 'reviews': False, 'beforeafter': False, 'insur': 12, 'dtp': 5, 'calc': False, 'guar': True, 'links': 24, 'imgs': 36}
+
+# https://autobogov.by/usligi/remont_po_strahovke/ | 200 2.413884 33408
+ T: Ремонт после ДТП, ремонт по страховке в Гродно в автоцентре AutoBogov. 
+ D: Ремонт после ДТП. Ремонт по страховке. Сотрудничаем со всеми страховыми организациями в Гродно. Консультация и запись по телефону +375 29 547 44 77 (viber). Самый крупный автоцентр AutoBogov Гродно.  
+ H1: ['Ремонт авто после ДТП. Ремонт по страховке в Гродно'] 
+ H2: ['Услуга ремонта по страховке в AutoBogov включает в себя полный цикл ра', 'Примеры работ', 'Ремонт авто в AutoBogov подоудет если Вы:', 'Почему более 60 автовладельцев выбирают нас каждый месяц:', 'Частые вопросы (FAQ)', 'Остались вопросы или хотите записаться на осмотр?']
+  {'words': 1712, 'h3n': 7, 'prices': 0, 'types': [], 'micro': [], 'form': True, 'file': True, 'viber': True, 'tg': False, 'wa': True, 'reviews': True, 'beforeafter': False, 'insur': 25, 'dtp': 7, 'calc': False, 'guar': True, 'links': 21, 'imgs': 26}
+
+# https://autobogov.by/ | 200 2.415388 33687
+ T: Детейлинг центр AutoBogov: все виды кузовных работ в Гродно. 
+ D: AutoBogov - современный центр кузовного ремонта в Гродно. ✓Удаление вмятин ✓Химчистка салона ✓Покрытие защитной пленкой ✓нанокерамикой +375295474477 
+ H1: ['AutoBogov все для внешнего вида вашего авто!'] 
+ H2: ['Первый и самый крупный автоцентр в Гродно', 'Работаем только с профессиональным оборудованием', 'Более 7 лет работы на рынке', '1680 довольных клиентов', 'Обучение и стажировка в трёх странах: Беларусь, Россия и Германия']
+  {'words': 1736, 'h3n': 11, 'prices': 8, 'types': [], 'micro': [], 'form': True, 'file': True, 'viber': True, 'tg': False, 'wa': True, 'reviews': True, 'beforeafter': False, 'insur': 4, 'dtp': 1, 'calc': False, 'guar': True, 'links': 22, 'imgs': 33}
+
+# https://grodnoauto.by/kuzovnoy-remont | 200 0.743304 75772
+ T: Кузовной ремонт по выгодной цене в Гродно 
+ D: Запишитесь на ремонт кузова авто в Гродно недорого. Гарантия до 6 месяцев. Есть рассрочка. Оригинальные запчасти. Ремонт любой сложности. 
+ H1: ['Профессиональный кузовной ремонт в Гродно'] 
+ H2: ['25 лет опыта. Современные технологии. Гарантия качества.', 'Ремонт кузова авто в Гродно: Полный спектр услуг', 'Кузовной ремонт авто: цена в Гродно и принципы формирования', 'Каталог автомобилей', 'АВТО-ЦЕНТРЫ И СЕРВИСЫ', 'гродноавтосервис', 'свяжитесь с нами']
+  {'words': 1805, 'h3n': 49, 'prices': 30, 'types': [], 'micro': [], 'form': True, 'file': True, 'viber': True, 'tg': False, 'wa': False, 'reviews': False, 'beforeafter': False, 'insur': 3, 'dtp': 9, 'calc': False, 'guar': True, 'links': 63, 'imgs': 49}
+
+# https://help.grodnoauto.by/ | 200 1.011889 28961
+ T: Аварийный менеджер Гродно 
+ D:  
+ H1: [] 
+ H2: ['25 лет чиним автомобили', 'Ответы на ваши вопросы', 'Контакты', 'Cookie-файлы']
+  {'words': 786, 'h3n': 7, 'prices': 0, 'types': [], 'micro': [], 'form': False, 'file': False, 'viber': False, 'tg': False, 'wa': False, 'reviews': False, 'beforeafter': False, 'insur': 8, 'dtp': 7, 'calc': False, 'guar': True, 'links': 33, 'imgs': 25}
+
+# https://kuzovgrodno.by/ | 200 2.543671 25660
+ T: Малярно-кузовной ремонт в Гродно! 
+ D: Кузовной ремонт в Гродно и профессиональная покраска авто в сервисе «Альфорт». Восстанавливаем кузов после ДТП, работаем со страховыми, даём гарантию на выполненные работы. 
+ H1: ['Крупнейший в Гродно и области малярно-кузовной центр «Альфорт»'] 
+ H2: ['Покраска кузова', 'Восстановление геометрии кузова после ДТП', 'Полировка кузова и фар', 'Замена автостекол', 'Замена кузовных элементов', 'Беспокрасочное удаление вмятин (PDR)', 'Как мы работаем', 'Новости', 'Контакты']
+  {'words': 1070, 'h3n': 10, 'prices': 0, 'types': [], 'micro': ['Organization', 'SiteNavigationElement', 'WPFooter', 'WPHeader', 'WebPage'], 'form': True, 'file': True, 'viber': False, 'tg': False, 'wa': True, 'reviews': False, 'beforeafter': False, 'insur': 4, 'dtp': 8, 'calc': False, 'guar': True, 'links': 56, 'imgs': 9}
+
+# https://autoferm.by/ | 200 0.741080 11940
+ T: Кузовной ремонт авто в Гродно 
+ D: Кузовной ремонт и покраска автомобилей в Гродно. Лучшие цены на кузовной ремонт для вашего авто. ✓Вытяжка на стенде ✓Сварочные работы ✓Подготовка к покраске авто ✓Удаление вмятин споттером ✓Полировка оптики
+ 
+ H1: ['Кузовной ремонт авто в Гродно'] 
+ H2: ['Услуги по ремонту автомобилей', 'ООО "Автоферм" заслуживает вашего доверия', 'Добро пожаловать в Автоферм', 'Почему выбирают нас', 'Наши последние работы']
+  {'words': 364, 'h3n': 1, 'prices': 0, 'types': [], 'micro': [], 'form': True, 'file': False, 'viber': False, 'tg': False, 'wa': False, 'reviews': False, 'beforeafter': False, 'insur': 5, 'dtp': 1, 'calc': False, 'guar': False, 'links': 4, 'imgs': 25}
+
+# https://na-ozerskom.by/uslugi/kuzovnoj-remont/ | 200 2.358951 20780
+ T: Кузовной ремонт в Гродно в автоцентре На озёрском | 100% результат 
+ D: Кузовной ремонт в Гродно по доступной цене и 100% качество в автосервисе на Озёрском. Звоните +375(29) 666-888-3 
+ H1: ['Кузовной ремонт автомобиля в Гродно'] 
+ H2: ['Сколько стоит Кузовной ремонт в Гродно?', 'Другие наши услуги']
+  {'words': 2329, 'h3n': 0, 'prices': 1, 'types': [], 'micro': ['BreadcrumbList', 'ListItem', 'Organization', 'PostalAddress'], 'form': True, 'file': False, 'viber': False, 'tg': False, 'wa': False, 'reviews': False, 'beforeafter': False, 'insur': 0, 'dtp': 0, 'calc': False, 'guar': False, 'links': 9, 'imgs': 14}
+
+# https://storakov.by/kuzovnoy-remont/stapelnyye-raboty-v-grodno | 200 0.406947 47483
+ T: Стапельные работы в Гродно. Восстановление геометрии кузова автомобиля 
+ D: Восстановление геометрии кузова автомобиля на стапеле в Гродно с гарантией. Профессиональное исправление геометрии кузова легковых и грузовых автомобилей и автомобильных рам. Стапельные работы. 
+ H1: ['Стапельные работы в Гродно'] 
+ H2: ['Стапельные работы проводятся в несколько этапов:', 'Преимущества работы с нами']
+  {'words': 3091, 'h3n': 2, 'prices': 0, 'types': [], 'micro': ['ImageObject'], 'form': True, 'file': False, 'viber': True, 'tg': True, 'wa': True, 'reviews': True, 'beforeafter': False, 'insur': 0, 'dtp': 1, 'calc': False, 'guar': True, 'links': 70, 'imgs': 7}
+
+# https://bigcargrodno.by/ | 200 1.741577 31852
+ T: Кузовной ремонт автомобилей в Гродно 
+ D: Качественный кузовной ремонт авто в Гродно Здравствуйте, владельцы автомобилей!Мы рады приветствовать вас на нашем сайте, посвященном кузовному ремонту 
+ H1: ['Качественный кузовной ремонт авто в Гродно'] 
+ H2: ['Кузовной ремонт автомобилей', 'МЫ ОСУЩЕСТВЛЯЕМ КУЗОВНОЙ РЕМОНТ ЛЮБОЙ СЛОЖНОСТИ', 'ПОЧЕМУ ВЫБИРАЮТ НАС?']
+  {'words': 368, 'h3n': 2, 'prices': 0, 'types': ['BreadcrumbList', 'EntryPoint', 'ImageObject', 'ListItem', 'Organization', 'PropertyValueSpecification', 'ReadAction', 'SearchAction', 'WebPage', 'WebSite'], 'micro': ['CreativeWork', 'Organization', 'SiteNavigationElement', 'WPFooter', 'WPHeader'], 'form': False, 'file': False, 'viber': True, 'tg': True, 'wa': False, 'reviews': False, 'beforeafter': False, 'insur': 1, 'dtp': 1, 'calc': False, 'guar': True, 'links': 26, 'imgs': 10}
+
+# https://crashcar.by/ | 200 0.526297 10514
+ T: Кузовной ремонт в Гродно | Выравнивание геометрии на стапеле | Бесплатный выезд 
+ D: 🚗 Ваш автомобиль не на ходу после ДТП в Гродно? Приедем сами! Бесплатный выезд оценщика на дом, стоянку или место аварии. Профессиональное восстановление геометрии кузова на стапеле, рихтовка, покраска. Гарантия качества. Рассчитаем стоимость онлайн  
+ H1: ['Кузовной ремонт с точным восстановлением геометрии в Гродно'] 
+ H2: ['Наши услуги', 'Почему мы?', 'Бесплатный выезд эксперта для оценки и расчета ремонта', 'Свяжитесь с нами', 'Узнать цену online', 'Мы находимся']
+  {'words': 516, 'h3n': 2, 'prices': 0, 'types': ['AutoRepair', 'GeoCoordinates', 'Offer', 'PostalAddress', 'Service'], 'micro': [], 'form': True, 'file': True, 'viber': False, 'tg': False, 'wa': False, 'reviews': False, 'beforeafter': False, 'insur': 0, 'dtp': 2, 'calc': False, 'guar': True, 'links': 1, 'imgs': 11}
+
+# https://krasimgrodno.by/ | 200 1.850385 18427
+ T: Покраска авто в Гродно. Полировка фар, рихтовка кузова. ИП Кумпель 
+ D: ✅ Покраска авто в Гродно по приемлемым ценам. Качественная подготовка авто под покраску. Ремонт бамперов и полировка и рихтовка кузова в Гродно. 
+ H1: ['ПОКРАСКА АВТОМОБИЛЕЙ В ГРОДНО'] 
+ H2: ['НАШИ УСЛУГИ', 'НАШИ ЦЕНЫ:', 'ПРИМЕРЫ РАБОТ:', 'ВИДЫ ПОКРАСОЧНЫХ РАБОТ:', 'К нам легко добраться!']
+  {'words': 486, 'h3n': 4, 'prices': 8, 'types': ['ImageObject', 'ReadAction', 'SearchAction', 'WebPage', 'WebSite'], 'micro': ['AggregateRating', 'Organization', 'PostalAddress', 'Product'], 'form': False, 'file': False, 'viber': False, 'tg': False, 'wa': False, 'reviews': True, 'beforeafter': True, 'insur': 2, 'dtp': 0, 'calc': False, 'guar': False, 'links': 24, 'imgs': 20}
+
+# https://allvadi.by/ | 000 0.000000 0
+ T:  
+ D:  
+ H1: [] 
+ H2: []
+  {'words': 0, 'h3n': 0, 'prices': 0, 'types': [], 'micro': [], 'form': False, 'file': False, 'viber': False, 'tg': False, 'wa': False, 'reviews': False, 'beforeafter': False, 'insur': 0, 'dtp': 0, 'calc': False, 'guar': False, 'links': 0, 'imgs': 0}
+
+# https://nexton.vip/grodno/usluga/vosstanovlenie-kitayskogo-avto | 200 0.585412 24266
+ T: Восстановление китайских авто после ДТП для клиентов из Гродно — работы в Полоцке | Nexton 
+ D: Кузовной ремонт Geely, Haval, Chery после ДТП в Полоцке для клиентов из Гродно. Nexton. +375 (29) 711-50-91 
+ H1: ['Восстановление китайских авто после ДТП для клиентов из Гродно (работы в Полоцке)'] 
+ H2: ['Восстановление китайских автомобилей после ДТП в Гродно', 'Ремонт китайских марок', 'Записаться на восстановление китайских автомобилей после дтп в Гродно', 'Другие услуги в этой категории']
+  {'words': 659, 'h3n': 12, 'prices': 0, 'types': ['AutoRepair', 'BreadcrumbList', 'City', 'ListItem', 'PostalAddress', 'Service', 'WebSite'], 'micro': [], 'form': False, 'file': False, 'viber': False, 'tg': True, 'wa': False, 'reviews': False, 'beforeafter': False, 'insur': 0, 'dtp': 5, 'calc': False, 'guar': True, 'links': 46, 'imgs': 11}
+
+# https://www.miura.by/vosstanovlenie-avtomobilya-posle-dtp.html | 200 3.184943 38544
+ T: Восстановление авто после ДТП - ремонт в Минске, цены 
+ D: Нужно восстановить автомобиль после ДТП? Ждем Вас в сети СТО Миура! Опытные специалисты окажут услугу быстро и качественно! Актуальные цены представлены на сайте 
+ H1: ['Восстановление автомобиля после ДТП'] 
+ H2: ['Почему нам доверяют кузовной ремонт после ДТП любой сложности?', 'Станции автосервиса Миура в Минске']
+  {'words': 2484, 'h3n': 2, 'prices': 2, 'types': ['AggregateRating', 'Answer', 'AutoRepair', 'City', 'FAQPage', 'Offer', 'Organization', 'Person', 'PostalAddress', 'Question', 'Rating', 'Review', 'Service', 'WPFooter', 'WPHeader', 'WebSite'], 'micro': ['BreadcrumbList', 'ListItem'], 'form': True, 'file': False, 'viber': True, 'tg': True, 'wa': False, 'reviews': True, 'beforeafter': False, 'insur': 7, 'dtp': 14, 'calc': False, 'guar': True, 'links': 5, 'imgs': 45}
+
+# https://drive911.by/vosstanovlenie-avto-posle-dtp | 000 0.000000 0
+ T:  
+ D:  
+ H1: [] 
+ H2: []
+  {'words': 0, 'h3n': 0, 'prices': 0, 'types': [], 'micro': [], 'form': False, 'file': False, 'viber': False, 'tg': False, 'wa': False, 'reviews': False, 'beforeafter': False, 'insur': 0, 'dtp': 0, 'calc': False, 'guar': False, 'links': 0, 'imgs': 0}
+
+# https://drive911.by/remont_posle_dtp | 000 0.000000 0
+ T:  
+ D:  
+ H1: [] 
+ H2: []
+  {'words': 0, 'h3n': 0, 'prices': 0, 'types': [], 'micro': [], 'form': False, 'file': False, 'viber': False, 'tg': False, 'wa': False, 'reviews': False, 'beforeafter': False, 'insur': 0, 'dtp': 0, 'calc': False, 'guar': False, 'links': 0, 'imgs': 0}
+
+# https://100kuzovov.by/ | 000 0.000000 0
+ T:  
+ D:  
+ H1: [] 
+ H2: []
+  {'words': 0, 'h3n': 0, 'prices': 0, 'types': [], 'micro': [], 'form': False, 'file': False, 'viber': False, 'tg': False, 'wa': False, 'reviews': False, 'beforeafter': False, 'insur': 0, 'dtp': 0, 'calc': False, 'guar': False, 'links': 0, 'imgs': 0}
+
+# https://100kuzovov.by/chto-delat-posle-dtp/ | 000 0.000000 0
+ T:  
+ D:  
+ H1: [] 
+ H2: []
+  {'words': 0, 'h3n': 0, 'prices': 0, 'types': [], 'micro': [], 'form': False, 'file': False, 'viber': False, 'tg': False, 'wa': False, 'reviews': False, 'beforeafter': False, 'insur': 0, 'dtp': 0, 'calc': False, 'guar': False, 'links': 0, 'imgs': 0}
+
+# https://sto-pravda.by/remont-posle-dtp | 200 0.463389 10628
+ T: Восстановление автомобиля после ДТП в Минске | СТО «Правда» 
+ D: Кузовной ремонт после ДТП в Минске. Оценим повреждения по фото, проверим крепления и зазоры, согласуем восстановление деталей и покраску. 
+ H1: ['Восстановление автомобиля после ДТП в Минске'] 
+ H2: ['Стоимость работ', 'Первичная оценка по фото', 'Что уточним после осмотра', 'Что отправить мастеру для расчёта', 'Частые вопросы', 'Связанные услуги', 'Как нас найти', 'Instagram']
+  {'words': 378, 'h3n': 0, 'prices': 1, 'types': ['AutoRepair', 'PostalAddress', 'Service'], 'micro': [], 'form': True, 'file': False, 'viber': True, 'tg': True, 'wa': False, 'reviews': False, 'beforeafter': False, 'insur': 0, 'dtp': 6, 'calc': False, 'guar': False, 'links': 26, 'imgs': 3}
+
+# https://rgb-service.by/vosstanovlenie-posle-dtp | 200 0.512169 8187
+ T: Восстановление авто после ДТП в Фаниполе, рядом с Минском | RGB SERVICE 
+ D: Кузовной ремонт автомобиля после ДТП в RGB SERVICE, Фаниполь. Оценка повреждений по фото, восстановление и покраска по согласованному объёму. Итоговая стоимость после осмотра. 
+ H1: ['Восстановление автомобиля после ДТП'] 
+ H2: ['Что входит в восстановление', 'Проверка геометрии кузова', 'Как согласовываем ремонт', 'От чего зависит стоимость', 'С чего начать оценку кузовного ремонта после ДТП', 'Частые вопросы', 'Предварительная оценка по фото', 'Другие услуги']
+  {'words': 539, 'h3n': 2, 'prices': 0, 'types': ['AutoRepair', 'OpeningHoursSpecification', 'PostalAddress', 'Service'], 'micro': [], 'form': True, 'file': False, 'viber': True, 'tg': True, 'wa': True, 'reviews': False, 'beforeafter': False, 'insur': 0, 'dtp': 4, 'calc': False, 'guar': False, 'links': 12, 'imgs': 2}
+
+# https://favoritauto.by/remont-avto-po-strahovke.html | 200 0.629621 7298
+ T: Ремонт авто по страховке 
+ D:  
+ H1: ['Ремонт авто по страховке в Минске'] 
+ H2: ['Последовательность действий при ДТП', 'Как оформить европротокол о произошедшем ДТП без вызова ГАИ', 'Недорогой ремонт по страховке после ДТП', 'Оценка онлайн', 'Обработка от коррозии', 'Покраска', 'Гарантия']
+  {'words': 504, 'h3n': 0, 'prices': 0, 'types': ['AutoRepair', 'ContactPoint', 'GeoCoordinates', 'PostalAddress'], 'micro': ['BreadcrumbList', 'ListItem', 'WPFooter'], 'form': True, 'file': False, 'viber': True, 'tg': False, 'wa': True, 'reviews': False, 'beforeafter': False, 'insur': 17, 'dtp': 6, 'calc': True, 'guar': True, 'links': 3, 'imgs': 15}
+
+# https://standartkuzov.by/remont-po-strakhovke | 200 0.538207 12061
+ T: Ремонт и покраска авто по страховке в Минске 
+ D: Ремонт авто по страховке в Минске: оформление документов, согласование со страховой, качественное восстановление автомобиля. ☎ +375 (29) 327 80 00 
+ H1: ['Ремонт по страховке'] 
+ H2: ['Сотрудничество со страховыми компаниями']
+  {'words': 214, 'h3n': 0, 'prices': 0, 'types': ['BreadcrumbList', 'ListItem', 'WebPage'], 'micro': [], 'form': False, 'file': True, 'viber': True, 'tg': True, 'wa': False, 'reviews': False, 'beforeafter': False, 'insur': 10, 'dtp': 1, 'calc': True, 'guar': False, 'links': 27, 'imgs': 21}
+
+# https://skymotors.by/uslugi/remont-avto-po-strakhovke | 200 2.163444 25296
+ T: Ремонт авто по страховке 
+ D:  
+ H1: ['Ремонт авто по страховке'] 
+ H2: ['Сколько стоит ремонт по страховке?', 'Почему стоит обратиться в нашу компанию', 'Последовательность проведения работ по страховому случаю', 'Быстрая оценка по viber и telegram', 'Как оформить европротокол?', 'Примеры наших работ', 'Остались вопросы?']
+  {'words': 2420, 'h3n': 8, 'prices': 0, 'types': [], 'micro': [], 'form': True, 'file': False, 'viber': True, 'tg': False, 'wa': False, 'reviews': False, 'beforeafter': False, 'insur': 42, 'dtp': 21, 'calc': False, 'guar': True, 'links': 25, 'imgs': 32}
+
+# https://kuzov.sto-molodechno.by/strakhovoye-vozmeshcheniye-posle-dtp.php | 200 0.542415 13019
+ T: Страховое возмещение после ДТП, выплаты в Беларуси 
+ D: Попали в ДТП и хотите получить страховку? Мы поможем! Отремонтируем ваше авто за счет страховой компании. Оценка ущерба. 
+ H1: ['Страховое возмещение после ДТП'] 
+ H2: ['Как получить полное страховое возмещение после ДТП?']
+  {'words': 1301, 'h3n': 6, 'prices': 0, 'types': [], 'micro': [], 'form': True, 'file': False, 'viber': False, 'tg': False, 'wa': False, 'reviews': True, 'beforeafter': False, 'insur': 22, 'dtp': 16, 'calc': False, 'guar': True, 'links': 22, 'imgs': 10}
+
+# https://atlantmzapad.by/kuzovnoj-remont-v-breste | 200 0.801428 15877
+ T: Кузовной ремонт в Бресте | Автоцентр Атлант-М Запад 
+ D: Кузовной ремонт в Бресте от Атлант-М Запад официального представителя HAVAL, CHERY, FAW Bestune, Volkswagen, SKODA, KIA, МАЗ в Бресте и Брестской области ☎ +375 33 642 42 42 
+ H1: ['Кузовной ремонт в Бресте'] 
+ H2: ['Цены', 'Покраска авто после восстановительных работ', 'Восстановление после аварии', 'Преимущества профессиональной работы', 'Заключение']
+  {'words': 922, 'h3n': 1, 'prices': 0, 'types': [], 'micro': [], 'form': True, 'file': True, 'viber': False, 'tg': True, 'wa': False, 'reviews': False, 'beforeafter': False, 'insur': 0, 'dtp': 3, 'calc': False, 'guar': True, 'links': 32, 'imgs': 7}
+
+# https://autolinebrest.by/ | 200 2.433082 42966
+ T: Автолиния - Сертифицированное СТО - Автопокраска 
+ D: Сто кузовного ремонта в Бресте - покраска после ДТП по страховке, ремонт по КАСКО, работаем со всеми страховыми компаниями, бесплатная эвакуация. 
+ H1: ['Сто кузовного ремонта в Бресте', 'Контакты'] 
+ H2: ['Обратившись на наше СТО', 'Кузовной цех полностью укомплектован профессиональным оборудованием', 'Полный спектр услуг по восстановлению автомобиля после ДТП', 'Наши работы', 'До и После', 'Отзывы', 'Сертифицированное СТО - AUTOLINE BREST', 'Узнай цену - запишись на бесплатный осмотр']
+  {'words': 537, 'h3n': 19, 'prices': 0, 'types': ['BreadcrumbList', 'EntryPoint', 'ImageObject', 'ListItem', 'Organization', 'ReadAction', 'SearchAction', 'WebPage', 'WebSite'], 'micro': ['CreativeWork', 'Organization', 'Rating', 'SiteNavigationElement', 'WPFooter', 'WPHeader'], 'form': True, 'file': False, 'viber': True, 'tg': False, 'wa': False, 'reviews': True, 'beforeafter': True, 'insur': 5, 'dtp': 2, 'calc': False, 'guar': False, 'links': 43, 'imgs': 32}
+
+# https://carolino.by/ | 200 0.594531 11292
+ T: Ремонт авто после ДТП в Гродно | Кузовной ремонт ACG 
+ D: Кузовной ремонт и восстановление авто после ДТП в Гродно. Работаем со страховыми случаями, покраска, полировка, ремонт бамперов и замена стекол. 
+ H1: ['РЕМОНТ АВТО ПОСЛЕ ДТП'] 
+ H2: ['Восстанавливаем по страховому полису']
+  {'words': 939, 'h3n': 11, 'prices': 0, 'types': ['Answer', 'AutoBodyShop', 'City', 'FAQPage', 'OpeningHoursSpecification', 'PostalAddress', 'Question'], 'micro': [], 'form': True, 'file': True, 'viber': False, 'tg': False, 'wa': False, 'reviews': True, 'beforeafter': False, 'insur': 18, 'dtp': 7, 'calc': False, 'guar': True, 'links': 1, 'imgs': 24}

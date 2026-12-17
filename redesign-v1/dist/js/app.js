@@ -1,0 +1,98 @@
+(function () {
+  'use strict';
+  var settings = window.ACG_SETTINGS || { prices: {}, messengers: {} };
+  var $$ = function (selector, root) { return Array.prototype.slice.call((root || document).querySelectorAll(selector)); };
+
+  function track(goal) {
+    var params = { page: location.pathname };
+    if (typeof window.gtag === 'function') window.gtag('event', goal, params);
+    if (typeof window.ym === 'function') window.ym(109160425, 'reachGoal', goal, params);
+  }
+
+  /* Цены из settings.js */
+  $$('[data-price]').forEach(function (node) {
+    var value = String(settings.prices[node.dataset.price] || '').trim();
+    if (!value) return;
+    node.textContent = 'от ' + value + ' BYN';
+    node.classList.remove('price__empty');
+  });
+
+  /* Мессенджеры из settings.js */
+  var MESSENGERS = {
+    viber: { title: 'Viber', url: function (v) { return 'viber://chat?number=' + encodeURIComponent(v); } },
+    telegram: { title: 'Telegram', url: function (v) { return 'https://t.me/' + v.replace('@', ''); } },
+    whatsapp: { title: 'WhatsApp', url: function (v) { return 'https://wa.me/' + v.replace(/\D/g, ''); } }
+  };
+  var active = Object.keys(MESSENGERS).filter(function (key) { return settings.messengers[key]; });
+  $$('[data-messengers]').forEach(function (box) {
+    var limit = Number(box.dataset.messengers) || active.length;
+    active.slice(0, limit).forEach(function (key) {
+      var link = document.createElement('a');
+      link.href = MESSENGERS[key].url(settings.messengers[key]);
+      link.textContent = MESSENGERS[key].title;
+      link.className = box.dataset.class || '';
+      link.dataset.goal = 'messenger_click';
+      if (box.dataset.place === 'before') box.parentNode.insertBefore(link, box); else box.appendChild(link);
+    });
+    box.hidden = !active.length || box.dataset.place === 'before';
+  });
+
+  /* Меню */
+  var menuButton = document.querySelector('.top__menu');
+  var menu = document.querySelector('.top__nav');
+  function toggleMenu(open) {
+    menu.classList.toggle('is-open', open);
+    menuButton.setAttribute('aria-expanded', String(open));
+  }
+  menuButton.addEventListener('click', function () { toggleMenu(!menu.classList.contains('is-open')); });
+  menu.addEventListener('click', function (event) { if (event.target.closest('a')) toggleMenu(false); });
+  document.addEventListener('keydown', function (event) { if (event.key === 'Escape') toggleMenu(false); });
+
+  /* Сравнение «до и после» */
+  $$('.compare').forEach(function (box) {
+    var range = box.querySelector('.compare__range');
+    var used = false;
+    range.addEventListener('input', function () {
+      box.style.setProperty('--p', range.value);
+      if (!used) { used = true; track('compare_use'); }
+    });
+  });
+  var intro = document.querySelector('[data-intro]');
+  if (intro && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var start = null;
+    var touched = false;
+    intro.addEventListener('pointerdown', function () { touched = true; });
+    requestAnimationFrame(function step(time) {
+      if (touched) return;
+      start = start || time;
+      var t = Math.min((time - start) / 1500, 1);
+      intro.style.setProperty('--p', 92 - 42 * (1 - Math.pow(1 - t, 3)));
+      if (t < 1) requestAnimationFrame(step);
+    });
+  }
+
+  /* Карта грузится только по нажатию */
+  $$('[data-map]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var box = button.closest('.map');
+      var frame = document.createElement('iframe');
+      frame.src = button.dataset.map;
+      frame.title = 'ACG на карте';
+      frame.style.border = '0';
+      box.textContent = '';
+      box.classList.add('is-on');
+      box.appendChild(frame);
+      track('map_open');
+    });
+  });
+
+  document.addEventListener('click', function (event) {
+    var link = event.target.closest('a[href]');
+    if (!link) return;
+    if (link.getAttribute('href') === 'tel:+375336225222') track('phone_click');
+    else if (link.protocol === 'mailto:') track('email_click');
+    else if (link.dataset.goal) track(link.dataset.goal);
+  });
+
+  window.ACG_TRACK = track;
+})();

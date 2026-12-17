@@ -1,0 +1,11 @@
+# Добавить В НАЧАЛО существующего .htaccess. Не заменять файл целиком.
+# Перед Apache стоит nginx, поэтому проверяются оба признака HTTPS. Если хостинг
+# не передаёт X-Forwarded-Proto, возможен цикл: тогда включить редирект в панели хостинга.
+RewriteEngine On
+RewriteCond %{HTTP_HOST} ^www\.carolino\.by$ [NC]
+RewriteRule ^(.*)$ https://carolino.by/$1 [R=301,L]
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+RewriteRule ^(.*)$ https://carolino.by/$1 [R=301,L]
+RewriteCond %{THE_REQUEST} \s/index\.html[?\s] [NC]
+RewriteRule ^index\.html$ https://carolino.by/ [R=301,L]

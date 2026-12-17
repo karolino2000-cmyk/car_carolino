@@ -1,0 +1,69 @@
+"""Переиспользуемые блоки страниц. Только разметка, без записи файлов."""
+from data import *
+VER='v1'
+def img(name,alt,cls='',sizes='(max-width:760px) 100vw, 50vw',lazy=True):
+    load='loading="lazy"' if lazy else 'fetchpriority="high"'
+    return f'<img class="{cls}" src="img/photo/{name}.webp" srcset="img/photo/{name}-720.webp 720w, img/photo/{name}.webp 1400w" sizes="{sizes}" width="1400" height="{503 if name=="ceh" else 700}" alt="{alt}" {load}>'
+
+def compare(w,intro=False):
+    load='fetchpriority="high"' if intro else 'loading="lazy"'
+    def pic(t,alt,cls=''): return f'<img class="compare__img{cls}" src="img/works/{w["id"]}-{t}.webp" srcset="img/works/{w["id"]}-{t}-640.webp 640w, img/works/{w["id"]}-{t}.webp 1120w" sizes="(max-width:760px) 100vw, 640px" width="1120" height="840" alt="{alt}" {load}>'
+    return f'''<figure class="compare"{" data-intro" if intro else ""}>
+{pic('posle',w['alt'][1])}
+{pic('do',w['alt'][0],' compare__top')}
+<span class="compare__line"></span>
+<span class="compare__knob"><svg width="26" height="16" viewBox="0 0 26 16" fill="none" stroke="#000" stroke-width="3" aria-hidden="true"><path d="M8 1 2 8l6 7M18 1l6 7-6 7"/></svg></span>
+<span class="compare__tag compare__tag--a">До</span><span class="compare__tag compare__tag--b">После</span>
+<input class="compare__range" type="range" min="0" max="100" value="50" aria-label="Сравнить фото до и после ремонта, {w['brand']}">
+</figure>'''
+
+def spec(w): return f'<dl class="spec"><div><dt>Повреждения</dt><dd>{w["dmg"]}</dd></div><div><dt>Что сделали</dt><dd>{w["work"]}</dd></div><div><dt>Срок ремонта</dt><dd>{w["days"]}</dd></div></dl>'
+def work(w,level='h3'):
+    return f'<article class="work"><div class="work__media">{compare(w)}</div><div><{level}>{w["h"]}</{level}>{spec(w)}<a class="btn btn--line" href="{w["slug"]}.html">Подробнее о ремонте {w["brand"]}</a></div></article>'
+
+PRICE_NOTE='<p class="price-note">Окончательную стоимость называем после осмотра и дефектовки: часть повреждений после ДТП скрыта за бампером, крыльями и обшивкой. По фото даём предварительную оценку.</p>'
+
+def faq(items): return '<div class="faq">'+''.join(f'<details{" open" if i==0 else ""}><summary>{q}</summary><p>{a}</p></details>' for i,(q,a) in enumerate(items))+'</div>'
+def steps(items,cls=''): return f'<ol class="steps {cls}">'+''.join(f'<li><strong>{t}</strong>{d}</li>' for t,d in items)+'</ol>'
+
+def form(pos,insurance=True):
+    ins='''<label class="field form__half">Страховой случай
+<select name="insurance"><option value="">Не выбрано</option><option>автогражданка</option><option>КАСКО</option><option>нет, за свой счёт</option><option>нужна консультация</option></select></label>''' if insurance else ''
+    half=' form__half' if insurance else ''
+    return f'''<form class="form" data-lead method="post" action="mail.php" enctype="multipart/form-data" novalidate>
+<input class="form__trap" type="text" name="check_val" tabindex="-1" autocomplete="off" aria-hidden="true">
+<input type="hidden" name="pos-name" value="{pos}">
+<div><label class="drop"><input type="file" accept="image/jpeg,image/png,image/webp" multiple><strong>Добавить фото повреждений</strong>До 6 фото: машина целиком, повреждения вблизи, акт осмотра</label></div>
+<ul class="thumbs"></ul>
+<label class="field form__half">Имя<input type="text" name="name" autocomplete="name" maxlength="80"></label>
+<label class="field form__half">Телефон<input type="tel" name="phone" autocomplete="tel" inputmode="tel" placeholder="+375" required></label>
+<label class="field{half}">Марка и модель<input type="text" name="car_brand" maxlength="80"></label>
+{ins}
+<label class="field">Что случилось с машиной<textarea name="message" maxlength="850"></textarea></label>
+<button class="btn btn--yellow" type="submit">Отправить на оценку</button>
+<p class="form__status" role="status" aria-live="polite"></p>
+</form>'''
+def quote(pos,h='Оценим ремонт по фото',p='Пришлите фото повреждений. Посмотрим, перезвоним и назовём предварительную стоимость.'):
+    return f'''<section class="block" id="ocenka"><div class="wrap"><div class="quote"><div><h2>{h}</h2><p style="margin-top:22px">{p}</p>
+<p>Если ремонт по страховке, приложите акт осмотра: сверим его с повреждениями и подскажем порядок действий.</p>
+<p>Или позвоните: <a class="nowrap" href="tel:{TEL}"><strong>{PHONE}</strong></a></p><div class="actions" data-messengers data-class="btn btn--light" hidden></div></div>{form(pos)}</div></div></section>'''
+
+NAV=[('primery-rabot.html','Примеры работ'),('remont-po-strahovke.html','По страховке'),('/#services','Услуги и цены'),('chto-delat-posle-dtp.html','Что делать после ДТП'),('/#contacts','Контакты')]
+def header(current):
+    links=''.join(f'<a href="{u}"{" aria-current=page" if u==current else ""}>{t}</a>' for u,t in NAV)
+    return f'''<a class="skip" href="#main">К содержанию</a>
+<header class="top"><div class="wrap top__row"><a class="top__logo" href="/" aria-label="ACG, на главную"><img src="img/logo-acg.png" width="110" height="51" alt="ACG"></a>
+<nav class="top__nav" id="menu" aria-label="Главное меню">{links}</nav><a class="top__phone" href="tel:{TEL}">{PHONE}</a>
+<button class="top__menu" type="button" aria-label="Меню" aria-expanded="false" aria-controls="menu"><svg width="28" height="20" viewBox="0 0 28 20" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M0 2h28M0 10h28M0 18h28"/></svg></button></div></header>'''
+def footer():
+    col=lambda t,ls:f'<div><p class="foot__title">{t}</p><ul>'+''.join(f'<li><a href="{u}">{n}</a></li>' for u,n in ls)+'</ul></div>'
+    return f'''<footer class="foot"><div class="wrap foot__grid"><div><img src="img/logo-acg.png" width="110" height="51" alt="ACG"><p style="margin-top:16px">Ремонт автомобилей после ДТП.<br>ООО «АЦГ», УНП 590720306</p></div>
+{col('После ДТП',[('primery-rabot.html','Примеры работ'),('remont-po-strahovke.html','Ремонт по страховке'),('chto-delat-posle-dtp.html','Что делать после ДТП'),('vosstanovlenie-geometrii-kuzova.html','Геометрия кузова')])}
+{col('Услуги',[('kuzovnoy-remont.html','Кузовной ремонт'),('pokraska-avtomobilya.html','Покраска автомобиля'),('remont-bamperov.html','Ремонт бамперов'),('zamena-lobovogo-stekla.html','Замена лобового стекла'),('polirovka-avtomobilya.html','Полировка автомобиля')])}
+<div><p class="foot__title">Контакты</p><ul><li><a href="tel:{TEL}">{PHONE}</a></li><li><a href="mailto:{MAIL}">{MAIL}</a></li><li>Гродненский район, д. Каролино, 60а</li><li>Пн–Пт 9:00–19:00<br>Сб 9:00–14:00</li></ul></div></div></footer>
+<nav class="bar" aria-label="Быстрая связь"><a href="tel:{TEL}">Позвонить</a><a class="bar__main" href="#ocenka">Оценить по фото</a><span data-messengers="1" data-place="before" hidden></span><a href="remont-po-strahovke.html">По страховке</a></nav>'''
+def links(items): return '<ul class="links">'+''.join(f'<li><a href="{u}">{t}</a></li>' for u,t in items)+'</ul>'
+def crumbs(trail): return '<nav aria-label="Путь"><ol class="crumbs">'+''.join(f'<li><a href="{u}">{t}</a></li>' for u,t in trail[:-1])+f'<li aria-current="page">{trail[-1][1]}</li></ol></nav>'
+def page_hero(h1,lead,trail,photo=None):
+    pic=img(photo,PHOTO_ALT[photo],'page-hero__photo',lazy=False) if photo else ''
+    return f'<section class="page-hero{"" if photo else " page-hero--plain"}"><div class="page-hero__grid"><div class="page-hero__text">{crumbs(trail)}<h1>{h1}</h1><p class="hero__lead" style="margin:0">{lead}</p><div class="actions"><a class="btn" href="#ocenka">Оценить по фото</a><a class="btn btn--line" href="tel:{TEL}">Позвонить</a></div></div>{pic}</div></section>'
