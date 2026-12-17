@@ -125,20 +125,6 @@
     });
   }
 
-  /* Карта грузится только по нажатию */
-  $$('[data-map]').forEach(function (button) {
-    button.addEventListener('click', function () {
-      var box = button.closest('.map');
-      var frame = document.createElement('iframe');
-      frame.src = button.dataset.map;
-      frame.title = 'ACG на карте';
-      frame.style.border = '0';
-      box.textContent = '';
-      box.classList.add('is-on');
-      box.appendChild(frame);
-      track('map_open');
-    });
-  });
 
   document.addEventListener('click', function (event) {
     var link = event.target.closest('a[href]');
