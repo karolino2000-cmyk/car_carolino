@@ -22,7 +22,7 @@ $CONFIG = [
     'min_fill_ms'=> 1500,   // быстрее человек форму не заполнит
     'rate_limit' => 5,      // заявок с одного IP
     'rate_window'=> 600,    // за 10 минут
-    'global_limit'=> 60,    // заявок со всех IP за час: предел, если бот меняет адреса
+    'global_alert'=> 60,    // заявок со всех IP за час: выше этого пишем предупреждение в лог, но никому не отказываем
 ];
 if (is_file(__DIR__ . '/send-config.php')) {
     $CONFIG = array_replace($CONFIG, (array) require __DIR__ . '/send-config.php');
@@ -52,6 +52,13 @@ function fail($code, $message)
 function client_ip()
 {
     return isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '0.0.0.0';
+}
+
+/* Ключ для лимита: IPv4 целиком, IPv6 по подсети /64, которую обычно получает один абонент. */
+function ip_key($ip)
+{
+    $bin = @inet_pton($ip);
+    return $bin !== false && strlen($bin) === 16 ? bin2hex(substr($bin, 0, 8)) . '::/64' : $ip;
 }
 
 /* Телефон: белорусский номер или международный от 10 до 15 цифр. Возвращает +цифры или null. */
@@ -196,12 +203,12 @@ if (!$phone) {
 }
 $photos = checked_photos($CONFIG);
 // Место в лимите занимаем только для заявки, прошедшей проверки, и до отправки письма.
-if (!take_slot('ip:' . client_ip(), $CONFIG['rate_limit'], $CONFIG['rate_window'])) {
+if (!take_slot('ip:' . ip_key(client_ip()), $CONFIG['rate_limit'], $CONFIG['rate_window'])) {
     fail(429, 'Слишком много заявок подряд. Подождите 10 минут или ' . mb_strtolower(CALL_US, 'UTF-8'));
 }
-if (!take_slot('all', $CONFIG['global_limit'], 3600)) {
-    error_log('send.php: превышен общий лимит заявок за час');
-    fail(429, 'Сейчас заявки временно не принимаются. ' . CALL_US);
+// Общий счётчик только сигнализирует: отказ всем подряд позволил бы боту закрыть форму для клиентов.
+if (!take_slot('all', $CONFIG['global_alert'], 3600)) {
+    error_log('send.php: больше ' . $CONFIG['global_alert'] . ' заявок за час, возможна атака ботов');
 }
 $note = mb_substr(trim(strip_tags(isset($_POST['pos-name']) ? $_POST['pos-name'] : 'Форма на сайте')), 0, 120, 'UTF-8');
 $page = filter_var(isset($_POST['page']) ? $_POST['page'] : '', FILTER_VALIDATE_URL) ?: '';
