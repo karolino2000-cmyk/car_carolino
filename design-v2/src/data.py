@@ -60,6 +60,12 @@ def price_ld(key):
 # со ссылкой на оригинал, не изменяя текст. Пустой список: блок показывает оценку и кнопки без карточек.
 # Формат: dict(author='Имя автора', rating=5, date='2026-11-02', text='Текст отзыва', url='ссылка на отзыв')
 REVIEWS=[]
+# Демонстрационные отзывы для просмотра дизайна (src/reviews_demo.py), на сайте помечены «Пример».
+# Перед публикацией поставить False и заполнить REVIEWS настоящими отзывами.
+SHOW_DEMO_REVIEWS=True
+if SHOW_DEMO_REVIEWS and not REVIEWS:
+    from reviews_demo import DEMO_REVIEWS
+    REVIEWS=[{**r,'demo':True} for r in DEMO_REVIEWS]
 GOOGLE_PLACE_ID=''  # если указать Place ID, кнопка «Оставить отзыв» откроет сразу форму отзыва
 REVIEW_URL=f'https://search.google.com/local/writereview?placeid={GOOGLE_PLACE_ID}' if GOOGLE_PLACE_ID else GMAP
 

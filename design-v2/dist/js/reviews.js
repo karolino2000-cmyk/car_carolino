@@ -62,6 +62,28 @@
       var keys = { ArrowLeft: -1, ArrowRight: 1 };
       if (keys[event.key]) { event.preventDefault(); go(current() + keys[event.key]); }
     });
+    // Свайп: на телефоне листает сама прокрутка ленты, мышью ленту можно перетащить.
+    var drag = null;
+    viewport.addEventListener('pointerdown', function (event) {
+      if (event.pointerType !== 'mouse' || event.button !== 0) return;
+      drag = { x: event.clientX, left: viewport.scrollLeft, moved: false };
+      viewport.classList.add('is-drag');
+    });
+    window.addEventListener('pointermove', function (event) {
+      if (!drag) return;
+      var dx = event.clientX - drag.x;
+      if (Math.abs(dx) > 5) drag.moved = true;
+      viewport.scrollLeft = drag.left - dx;
+    });
+    window.addEventListener('pointerup', function () {
+      if (!drag) return;
+      var moved = drag.moved;
+      var shift = viewport.scrollLeft - drag.left;
+      drag = null;
+      viewport.classList.remove('is-drag');
+      if (moved) go(current() + (Math.abs(shift) > step() / 5 && Math.round(shift / step()) === 0 ? Math.sign(shift) : 0));
+    });
+
     var timer;
     viewport.addEventListener('scroll', function () { clearTimeout(timer); timer = setTimeout(update, 80); });
     window.addEventListener('resize', function () { drawDots(); markLong(); });

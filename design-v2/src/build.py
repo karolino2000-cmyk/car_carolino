@@ -121,3 +121,4 @@ slugs=['']+[f'{k}.html' for k in (*SERVICES,*[n for n in NEW],*[w['slug'] for w 
 shutil.copy(SRC/'robots.txt',OUT/'robots.txt')
 for f in ('send.php','send-config.example.php'): shutil.copy(HERE/f,OUT/f)
 print('собрано',len(slugs))
+if any(r.get('demo') for r in REVIEWS): print('ВНИМАНИЕ: на главной демонстрационные отзывы. Перед публикацией выключите SHOW_DEMO_REVIEWS в src/data.py')

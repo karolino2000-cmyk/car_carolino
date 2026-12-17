@@ -90,11 +90,14 @@ def ru_date(iso): y,m,d=iso.split('-'); return f'{int(d)} {MONTHS[int(m)-1]} {y}
 def stars(n): return f'<span class="rev__stars" role="img" aria-label="Оценка {n} из 5">'+''.join(f'<span{" class=is-on" if i<n else ""}>★</span>' for i in range(5))+'</span>'
 def review_card(r):
     r={**r,'author':esc(r['author']),'text':esc(r['text']).replace('\n','<br>'),'url':esc(r.get('url',''))}
-    link=f'<a class="rev__src" href="{r["url"]}" target="_blank" rel="noopener nofollow">{GOOGLE_G}Отзыв в Google</a>' if r.get('url') else f'<span class="rev__src">{GOOGLE_G}Google</span>'
-    return f'''<li class="rev__card"><article><header class="rev__head"><span class="rev__avatar" aria-hidden="true">{r["author"][:1]}</span><div><p class="rev__author">{r["author"]}</p><time datetime="{r["date"]}">{ru_date(r["date"])}</time></div></header>
+    link=(f'<span class="rev__src">Демонстрационный отзыв, не из Google</span>' if r.get('demo') else
+          f'<a class="rev__src" href="{r["url"]}" target="_blank" rel="noopener nofollow">{GOOGLE_G}Отзыв в Google</a>' if r.get('url') else f'<span class="rev__src">{GOOGLE_G}Google</span>')
+    badge='<span class="rev__demo">Пример</span>' if r.get('demo') else ''
+    return f'''<li class="rev__card"><article><header class="rev__head"><span class="rev__avatar" aria-hidden="true">{r["author"][:1]}</span><div><p class="rev__author">{r["author"]}</p><time datetime="{r["date"]}">{ru_date(r["date"])}</time></div>{badge}</header>
 {stars(r["rating"])}<div class="rev__text"><p>{r["text"]}</p></div><button class="rev__more" type="button" aria-expanded="false" hidden>Читать полностью</button>{link}</article></li>'''
 def reviews():
-    slider=f'''<div class="rev" data-slider><div class="rev__viewport" tabindex="0" aria-label="Отзывы, листайте"><ul class="rev__track">{"".join(review_card(r) for r in REVIEWS)}</ul></div>
+    demo='<p class="rev__note">Это примеры отзывов для просмотра дизайна. Перед публикацией их заменят реальными отзывами из Google.</p>' if any(r.get('demo') for r in REVIEWS) else ''
+    slider=demo+f'''<div class="rev" data-slider><div class="rev__viewport" tabindex="0" aria-label="Отзывы, листайте"><ul class="rev__track">{"".join(review_card(r) for r in REVIEWS)}</ul></div>
 <div class="rev__nav"><button class="rev__arrow" type="button" data-dir="-1" aria-label="Предыдущие отзывы"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg></button><div class="rev__dots" role="group" aria-label="Страницы отзывов"></div><button class="rev__arrow" type="button" data-dir="1" aria-label="Следующие отзывы"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m7.5 4 6 6-6 6"/></svg></button></div></div>''' if REVIEWS else ''
     return f'''<div class="block__head"><h2>Отзывы клиентов о ремонте автомобилей в ACG</h2><p class="rev__summary">{GOOGLE_G}<span><b>4,6</b> в Google, 61 отзыв на 16 декабря 2026 года</span></p></div>
 {slider}<div class="actions rev__actions"><a class="btn" href="{GMAP}" target="_blank" rel="noopener">Все отзывы в Google</a><a class="btn btn--line" href="{REVIEW_URL}" target="_blank" rel="noopener">Оставить отзыв</a></div>'''
