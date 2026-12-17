@@ -48,11 +48,11 @@ def quote(pos,h='Оценим ремонт по фото',p='Пришлите ф
 <p>Если ремонт по страховке, приложите акт осмотра: сверим его с повреждениями и подскажем порядок действий.</p>
 <p>Или позвоните: <a class="nowrap" href="tel:{TEL}"><strong>{PHONE}</strong></a></p><div class="actions" data-messengers data-class="btn btn--light" hidden></div></div>{form(pos)}</div></div></section>'''
 
-NAV=[('primery-rabot.html','Примеры работ'),('remont-po-strahovke.html','По страховке'),('/#services','Услуги и цены'),('chto-delat-posle-dtp.html','Что делать после ДТП'),('/#contacts','Контакты')]
+NAV=[('primery-rabot.html','Примеры работ'),('remont-po-strahovke.html','По страховке'),('./#services','Услуги и цены'),('chto-delat-posle-dtp.html','Что делать после ДТП'),('./#contacts','Контакты')]
 def header(current):
     links=''.join(f'<a href="{u}"{" aria-current=page" if u==current else ""}>{t}</a>' for u,t in NAV)
     return f'''<a class="skip" href="#main">К содержанию</a>
-<header class="top"><div class="wrap top__row"><a class="top__logo" href="/" aria-label="ACG, на главную"><img src="img/logo-acg.png" width="110" height="51" alt="ACG"></a>
+<header class="top"><div class="wrap top__row"><a class="top__logo" href="./" aria-label="ACG, на главную"><img src="img/logo-acg.png" width="110" height="51" alt="ACG"></a>
 <nav class="top__nav" id="menu" aria-label="Главное меню">{links}</nav><a class="top__phone" href="tel:{TEL}">{PHONE}</a>
 <button class="top__menu" type="button" aria-label="Меню" aria-expanded="false" aria-controls="menu"><svg width="28" height="20" viewBox="0 0 28 20" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M0 2h28M0 10h28M0 18h28"/></svg></button></div></header>'''
 def footer():
@@ -63,7 +63,7 @@ def footer():
 <div><p class="foot__title">Контакты</p><ul><li><a href="tel:{TEL}">{PHONE}</a></li><li><a href="mailto:{MAIL}">{MAIL}</a></li><li>Гродненский район, д. Каролино, 60а</li><li>Пн–Пт 9:00–19:00<br>Сб 9:00–14:00</li></ul></div></div></footer>
 <nav class="bar" aria-label="Быстрая связь"><a href="tel:{TEL}">Позвонить</a><a class="bar__main" href="#ocenka">Оценить по фото</a><span data-messengers="1" data-place="before" hidden></span><a href="remont-po-strahovke.html">По страховке</a></nav>'''
 def links(items): return '<ul class="links">'+''.join(f'<li><a href="{u}">{t}</a></li>' for u,t in items)+'</ul>'
-def crumbs(trail): return '<nav aria-label="Путь"><ol class="crumbs">'+''.join(f'<li><a href="{u}">{t}</a></li>' for u,t in trail[:-1])+f'<li aria-current="page">{trail[-1][1]}</li></ol></nav>'
+def crumbs(trail): return '<nav aria-label="Путь"><ol class="crumbs">'+''.join(f'<li><a href="{"./" if u=="/" else u}">{t}</a></li>' for u,t in trail[:-1])+f'<li aria-current="page">{trail[-1][1]}</li></ol></nav>'
 def page_hero(h1,lead,trail,photo=None):
     pic=img(photo,PHOTO_ALT[photo],'page-hero__photo',lazy=False) if photo else ''
     return f'<section class="page-hero{"" if photo else " page-hero--plain"}"><div class="page-hero__grid"><div class="page-hero__text">{crumbs(trail)}<h1>{h1}</h1><p class="hero__lead" style="margin:0">{lead}</p><div class="actions"><a class="btn" href="#ocenka">Оценить по фото</a><a class="btn btn--line" href="tel:{TEL}">Позвонить</a></div></div>{pic}</div></section>'

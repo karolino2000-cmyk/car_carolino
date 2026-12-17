@@ -65,8 +65,8 @@ def home():
 
 def service_stages(slug):
     t=plain(original(slug).split('Этапы работы',1)[1]); return [re.sub(r'\s+',' ',x).strip() for x in re.findall(r'\n\s*\d\.\s*\n?\s*([^\n]+(?:\n(?!\s*\d\.)\s*[^\n]+)*?)(?=\s*\n\s*(?:\d\.|Другие услуги))',t)]
-MORE=[('remont-po-strahovke.html','Ремонт по страховке'),('primery-rabot.html','Примеры работ до и после'),('chto-delat-posle-dtp.html','Что делать после ДТП'),('kuzovnoy-remont.html','Кузовной ремонт'),('vosstanovlenie-geometrii-kuzova.html','Восстановление геометрии кузова'),('pokraska-avtomobilya.html','Покраска автомобиля'),('remont-bamperov.html','Ремонт бамперов')]
-def more(slug,n=6): return section(head('Читайте также')+links([m for m in MORE if m[0]!=slug+'.html'][:n]))
+MORE=['remont-po-strahovke','primery-rabot','chto-delat-posle-dtp','kuzovnoy-remont','vosstanovlenie-geometrii-kuzova','pokraska-avtomobilya','remont-bamperov']
+def more(slug,n=6): return section(head('Читайте также')+cards([m for m in MORE if m!=slug][:n]))
 def aside(key=None):
     price=f'<div><h3>Стоимость</h3><p class="aside__price price__empty" data-price="{key}" style="margin-top:10px">по оценке</p></div><p>Точную сумму называем после осмотра и дефектовки.</p>' if key else '<h3>Пострадала машина?</h3><p>Пришлите фото повреждений, назовём предварительную стоимость ремонта.</p>'
     return f'<aside class="aside">{price}<a class="btn" href="#ocenka">Оценить по фото</a><a class="btn btn--line" href="tel:{TEL}">{PHONE}</a></aside>'
@@ -99,8 +99,8 @@ def work_page(w):
     url=f"{BASE}{w['slug']}.html"; trail=[('/','Главная'),('primery-rabot.html','Примеры работ'),(w['slug']+'.html',w['h'])]
     pics=[f"img/works/{w['id']}-{t}" for t in ('do','posle')]
     pair=''.join(f'<figure><img src="{p}.webp" srcset="{p}-640.webp 640w, {p}.webp 1120w" sizes="(max-width:760px) 50vw, 600px" width="1120" height="840" alt="{a}" loading="lazy"><figcaption>{t}</figcaption></figure>' for p,a,t in zip(pics,w['alt'],('До ремонта','После ремонта')))
-    others=[(x['slug']+'.html',x['h']) for x in WORKS if x is not w]+[(w['service'][0],w['service'][1])]
-    body=f'<section class="hero"><div class="wrap hero__grid"><div>{crumbs(trail)}<h1 style="margin-top:22px">{w["h"]}</h1><p class="hero__lead">Срок ремонта: {w["days"]}.</p><div class="actions"><a class="btn" href="#ocenka">Оценить свою машину по фото</a></div></div>{compare(w,True)}</div></section>'+layout(spec(w)+w['body'])+section(f'<div class="pair">{pair}</div>','block--primer')+quote(f'Похожий ремонт: {w["h"]}','Похожие повреждения?')+section(head('Другие работы и услуги')+links(others))
+    others=[x['slug'] for x in WORKS if x is not w]+[w['service'][0].removesuffix('.html')]
+    body=f'<section class="hero"><div class="wrap hero__grid"><div>{crumbs(trail)}<h1 style="margin-top:22px">{w["h"]}</h1><p class="hero__lead">Срок ремонта: {w["days"]}.</p><div class="actions"><a class="btn" href="#ocenka">Оценить свою машину по фото</a></div></div>{compare(w,True)}</div></section>'+layout(spec(w)+w['body'])+section(f'<div class="pair">{pair}</div>','block--primer')+quote(f'Похожий ремонт: {w["h"]}','Похожие повреждения?')+section(head('Другие работы и услуги')+cards(others))
     page(w['slug'],w['title'],w['desc'],body,[trail_ld(trail,url),article_ld(w['h'],w['desc'],url,[BASE+p+'.jpg' for p in pics])],og=pics[1]+'.jpg',og_type='article')
 
 home()

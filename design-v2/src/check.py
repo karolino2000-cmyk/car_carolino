@@ -24,7 +24,7 @@ for n,s in sorted(pages.items()):
     if len(ids[n])!=len(set(ids[n])): err(n,'дубли id')
     for h in re.findall(r'href="([^"]+)"',s):
         if re.match(r'(https?:|tel:|mailto:)',h): continue
-        f,_,a=h.partition('#'); f=f.split('?')[0]; target=n if not f else 'index.html' if f=='/' else f
+        f,_,a=h.partition('#'); f=f.split('?')[0]; target=n if not f else 'index.html' if f in ('/','./') else f
         if target.endswith('.html'):
             if target not in pages: err(n,'ссылка',h); continue
             if target!=n: linked.add(target)

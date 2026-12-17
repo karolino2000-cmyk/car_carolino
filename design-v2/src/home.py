@@ -2,7 +2,6 @@
 from data import *
 from parts import *
 hy,to,au=WORKS
-CHECK='<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="13" fill="#ffb700"/><path d="m7.5 13.5 3.7 3.7 7.3-8" fill="none" stroke="#0d0d0d" stroke-width="2.4"/></svg>'
 CROSS='<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="none" stroke="#8d9296" stroke-width="2"/><path d="m9 9 8 8m0-8-8 8" stroke="#8d9296" stroke-width="2"/></svg>'
 
 def quick():
@@ -57,11 +56,22 @@ def tile(photo,h,text,url,prices,cls=''):
 def tiles():
     return '<div class="tiles">'+tile('ceh','Ремонт автомобиля после ДТП','Осмотр, дефектовка, кузовные работы и покраска.','primery-rabot.html',[('dtp','')],'tile--big')+tile('stapel','Геометрия кузова и стапель','Вытяжка кузова, ремонт и замена лонжеронов.','vosstanovlenie-geometrii-kuzova.html',[('geometriya','Восстановление геометрии'),('stapel','Стапельные работы')],'tile--big')+tile('kuzov','Кузовной ремонт','Рихтовка, сварка, замена деталей.','kuzovnoy-remont.html',[('kuzov','')])+tile('pokraska','Покраска автомобиля','Компьютерный подбор цвета.','pokraska-avtomobilya.html',[('pokraska','')])+tile('bamper','Ремонт бамперов','Пайка, крепления, покраска.','remont-bamperov.html',[('bamper','')])+tile('steklo','Замена лобового стекла','С учётом датчиков и обогрева.','zamena-lobovogo-stekla.html',[('steklo','')],'tile--low')+tile('polirovka','Полировка автомобиля','Убираем мелкие риски и помутнение лака.','polirovka-avtomobilya.html',[('polirovka','')],'tile--low')+'</div>'+PRICE_NOTE
 
+# Иконки преимуществ: ключ → контур 24×24
+ICON={
+ 'tool':'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3.5 17.5l3 3 5.8-5.8a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4Z"/>',
+ 'shield':'<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.3 7.5 9.5 4.3-1.2 7.5-4.9 7.5-9.5V6Z"/><path d="m8.8 12 2.3 2.3 4.2-4.6"/>',
+ 'calc':'<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h1M12 12h1M15.5 12h0M8.5 16h1M12 16h1M15.5 16h0"/>',
+ 'doc':'<path d="M7 3h7l4 4v14H7Z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',
+ 'truck':'<path d="M3 6h11v10H3ZM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
+}
+ic=lambda k:f'<span class="versus__ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICON[k]}</svg></span>'
 def versus():
-    us=['Специальное оборудование: стапель, подбор краски на компьютере','Гарантия на все виды услуг','Расчёт по нормативам изготовителя в AudaTex','Документы о ремонте и оплате для страховой','Доставка запчастей, новых и б/у']
+    us=[('tool','Специальное оборудование: стапель, подбор краски на компьютере'),('shield','Гарантия на все виды услуг'),('calc','Расчёт по нормативам изготовителя в AudaTex'),('doc','Документы о ремонте и оплате для страховой'),('truck','Доставка запчастей, новых и б/у')]
     them=['Цена ниже, но и качество ей соответствует','Нет оборудования, чтобы точно определить повреждения','Гарантии нет, за ремонт никто не отвечает']
-    ul=lambda xs,i:'<ul>'+''.join(f'<li>{i}{x}</li>' for x in xs)+'</ul>'
-    return f'<div class="versus"><div class="versus__us"><h3>Автосервис ACG</h3>{ul(us,CHECK)}</div><div class="versus__them"><h3>Гараж Петровича</h3>{ul(them,CROSS)}</div></div>'
+    good=''.join(f'<li>{ic(k)}{t}</li>' for k,t in us); bad=''.join(f'<li>{CROSS}{t}</li>' for t in them)
+    return f'''<div class="versus"><div class="versus__us"><h3>Автосервис ACG</h3><ul>{good}</ul><a class="btn" href="#ocenka">Оценить ремонт по фото</a></div>
+<span class="versus__vs" aria-hidden="true">vs</span>
+<div class="versus__them"><h3>Гараж Петровича</h3><ul>{bad}</ul></div></div>'''
 
 STAGES=[('Диагностика','Определяем сложность повреждений, ищем скрытые.'),('Кузовные работы','Сварка, арматурные работы, рихтовка, геометрия кузова.'),('Подготовка','Зачищаем, обезжириваем, грунтуем для защиты от коррозии.'),('Покраска','Подбираем краску на компьютере и красим.'),('Лак и переходы','Покрываем лаком, убираем напыл, доводим цвет до однородного.'),('Защитная полировка','По согласованию с вами.')]
 

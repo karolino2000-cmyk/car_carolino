@@ -48,11 +48,19 @@ def quote(pos,h='Оценим ремонт по фото',p='Пришлите ф
 <div class="quote__side">{img('kuzov','','quote__photo','(max-width:760px) 100vw, 40vw')}<div class="quote__card"><p>Если ремонт по страховке, приложите акт осмотра: сверим его с повреждениями и подскажем порядок действий.</p>
 <p>Или позвоните: <a class="nowrap" href="tel:{TEL}"><strong>{PHONE}</strong></a></p><div class="actions" data-messengers data-class="btn btn--light" hidden></div></div></div></div></div></section>'''
 
-NAV=[('primery-rabot.html','Примеры работ'),('remont-po-strahovke.html','По страховке'),('/#services','Услуги и цены'),('chto-delat-posle-dtp.html','Что делать после ДТП'),('/#contacts','Контакты')]
+ARROW='<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8"/></svg>'
+CHEVRON='<svg width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m1 1.5 5 5 5-5"/></svg>'
+SUB='services'  # место выпадающего списка услуг в меню
+NAV=[('primery-rabot.html','Примеры работ'),('remont-po-strahovke.html','По страховке'),SUB,('chto-delat-posle-dtp.html','Что делать после ДТП'),('./#contacts','Контакты')]
+cur=lambda u,current:' aria-current="page"' if u==current else ''
+def services_menu(current):
+    items=''.join(f'<li><a href="{s}.html"{cur(s+".html",current)}><img src="{PAGES[s][2]}" width="96" height="64" alt="" loading="lazy"><span><strong>{PAGES[s][0]}</strong><small>{PAGES[s][1]}</small></span></a></li>' for s in SERVICE_MENU)
+    on=' is-current' if current in [s+'.html' for s in SERVICE_MENU] else ''
+    return f'<div class="sub{on}"><button class="sub__btn" type="button" aria-expanded="false" aria-controls="sub-services">Услуги{CHEVRON}</button><div class="sub__panel" id="sub-services"><ul class="sub__list">{items}</ul><a class="sub__all" href="./#services">Все услуги и цены {ARROW}</a></div></div>'
 def header(current):
-    links=''.join(f'<a href="{u}"{" aria-current=page" if u==current else ""}>{t}</a>' for u,t in NAV)
+    links=''.join(services_menu(current) if x==SUB else f'<a href="{x[0]}"{cur(x[0],current)}>{x[1]}</a>' for x in NAV)
     return f'''<a class="skip" href="#main">К содержанию</a>
-<header class="top"><div class="wrap top__row"><a class="top__logo" href="/" aria-label="ACG, на главную"><img src="img/logo-acg.png" width="110" height="51" alt="ACG"></a>
+<header class="top"><div class="wrap top__row"><a class="top__logo" href="./" aria-label="ACG, на главную"><img src="img/logo-acg.png" width="110" height="51" alt="ACG"></a>
 <nav class="top__nav" id="menu" aria-label="Главное меню">{links}</nav><a class="top__phone" href="tel:{TEL}">{PHONE}</a>
 <button class="top__menu" type="button" aria-label="Меню" aria-expanded="false" aria-controls="menu"><svg width="28" height="20" viewBox="0 0 28 20" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M0 2h28M0 10h28M0 18h28"/></svg></button></div></header>'''
 def footer():
@@ -62,8 +70,9 @@ def footer():
 {col('Услуги',[('kuzovnoy-remont.html','Кузовной ремонт'),('pokraska-avtomobilya.html','Покраска автомобиля'),('remont-bamperov.html','Ремонт бамперов'),('zamena-lobovogo-stekla.html','Замена лобового стекла'),('polirovka-avtomobilya.html','Полировка автомобиля')])}
 <div><p class="foot__title">Контакты</p><ul><li><a href="tel:{TEL}">{PHONE}</a></li><li><a href="mailto:{MAIL}">{MAIL}</a></li><li>Гродненский район, д. Каролино, 60а</li><li>Пн–Пт 9:00–19:00<br>Сб 9:00–14:00</li></ul></div></div></footer>
 <nav class="bar" aria-label="Быстрая связь"><a href="tel:{TEL}">Позвонить</a><a class="bar__main" href="#ocenka">Оценить по фото</a><span data-messengers="1" data-place="before" hidden></span><a href="remont-po-strahovke.html">По страховке</a></nav>'''
-def links(items): return '<ul class="links">'+''.join(f'<li><a href="{u}">{t}</a></li>' for u,t in items)+'</ul>'
-def crumbs(trail): return '<nav aria-label="Путь"><ol class="crumbs">'+''.join(f'<li><a href="{u}">{t}</a></li>' for u,t in trail[:-1])+f'<li aria-current="page">{trail[-1][1]}</li></ol></nav>'
+def cards(slugs):
+    return '<ul class="cards">'+''.join(f'<li><a class="card" href="{s}.html"><span class="card__img"><img src="{PAGES[s][2]}" width="640" height="400" alt="" loading="lazy"></span><span class="card__text"><strong>{PAGES[s][0]}</strong><span>{PAGES[s][1]}</span></span><span class="card__go">{ARROW}</span></a></li>' for s in slugs)+'</ul>'
+def crumbs(trail): return '<nav aria-label="Путь"><ol class="crumbs">'+''.join(f'<li><a href="{"./" if u=="/" else u}">{t}</a></li>' for u,t in trail[:-1])+f'<li aria-current="page">{trail[-1][1]}</li></ol></nav>'
 def page_hero(h1,lead,trail,photo=None):
     pic=img(photo,PHOTO_ALT[photo],'page-hero__photo',lazy=False) if photo else ''
     return f'<section class="page-hero{"" if photo else " page-hero--plain"}"><div class="page-hero__grid"><div class="page-hero__text">{crumbs(trail)}<h1>{h1}</h1><p class="hero__lead" style="margin:0">{lead}</p><div class="actions"><a class="btn" href="#ocenka">Оценить по фото</a><a class="btn btn--line" href="tel:{TEL}">Позвонить</a></div></div>{pic}</div></section>'

@@ -46,7 +46,20 @@
   }
   menuButton.addEventListener('click', function () { toggleMenu(!menu.classList.contains('is-open')); });
   menu.addEventListener('click', function (event) { if (event.target.closest('a')) toggleMenu(false); });
-  document.addEventListener('keydown', function (event) { if (event.key === 'Escape') toggleMenu(false); });
+  document.addEventListener('keydown', function (event) { if (event.key === 'Escape') { toggleMenu(false); toggleSub(false); } });
+
+  /* Выпадающий список услуг: клик открывает, клик мимо или Escape закрывает */
+  var sub = document.querySelector('.sub');
+  var subButton = sub && sub.querySelector('.sub__btn');
+  function toggleSub(open) {
+    if (!sub) return;
+    sub.classList.toggle('is-open', open);
+    subButton.setAttribute('aria-expanded', String(open));
+  }
+  if (sub) {
+    subButton.addEventListener('click', function () { toggleSub(!sub.classList.contains('is-open')); });
+    document.addEventListener('click', function (event) { if (!sub.contains(event.target)) toggleSub(false); });
+  }
 
   /* Вкладки и схема автомобиля. Без скрипта видны все панели. */
   $$('[data-tabs]').forEach(function (box) {
