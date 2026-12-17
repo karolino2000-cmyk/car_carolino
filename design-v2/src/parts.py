@@ -1,6 +1,6 @@
 """Переиспользуемые блоки страниц. Только разметка, без записи файлов."""
 from data import *
-VER='v2'
+VER='v2.1'
 def img(name,alt,cls='',sizes='(max-width:760px) 100vw, 50vw',lazy=True):
     load='loading="lazy"' if lazy else 'fetchpriority="high"'
     return f'<img class="{cls}" src="img/photo/{name}.webp" srcset="img/photo/{name}-720.webp 720w, img/photo/{name}.webp 1400w" sizes="{sizes}" width="1400" height="{503 if name=="ceh" else 700}" alt="{alt}" {load}>'
@@ -57,15 +57,21 @@ def services_menu(current):
     items=''.join(f'<li><a href="{s}.html"{cur(s+".html",current)}><img src="{PAGES[s][2]}" width="96" height="64" alt="" loading="lazy"><span><strong>{PAGES[s][0]}</strong><small>{PAGES[s][1]}</small></span></a></li>' for s in SERVICE_MENU)
     on=' is-current' if current in [s+'.html' for s in SERVICE_MENU] else ''
     return f'<div class="sub{on}"><button class="sub__btn" type="button" aria-expanded="false" aria-controls="sub-services">Услуги{CHEVRON}</button><div class="sub__panel" id="sub-services"><ul class="sub__list">{items}</ul><a class="sub__all" href="./#services">Все услуги и цены {ARROW}</a></div></div>'
+ICO=lambda d:f'<svg class="infobar__ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{d}</svg>'
+PIN=ICO('<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>')
+CLOCK=ICO('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>')
+def infobar():
+    return f'<div class="infobar"><div class="wrap infobar__row"><a class="infobar__item" href="{YMAP}" target="_blank" rel="noopener">{PIN}<span>Каролино, 60а</span></a><p class="infobar__item">{CLOCK}<span class="infobar__long">Пн–Пт 9:00–19:00, Сб 9:00–14:00</span><span class="infobar__short">Пн–Пт 9–19, Сб 9–14</span></p></div></div>'
 def header(current):
     links=''.join(services_menu(current) if x==SUB else f'<a href="{x[0]}"{cur(x[0],current)}>{x[1]}</a>' for x in NAV)
     return f'''<a class="skip" href="#main">К содержанию</a>
+{infobar()}
 <header class="top"><div class="wrap top__row"><a class="top__logo" href="./" aria-label="ACG, на главную"><img src="img/logo-acg.png" width="110" height="51" alt="ACG"></a>
 <nav class="top__nav" id="menu" aria-label="Главное меню">{links}</nav><a class="top__phone" href="tel:{TEL}">{PHONE}</a>
 <button class="top__menu" type="button" aria-label="Меню" aria-expanded="false" aria-controls="menu"><svg width="28" height="20" viewBox="0 0 28 20" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M0 2h28M0 10h28M0 18h28"/></svg></button></div></header>'''
 def footer():
     col=lambda t,ls:f'<div><p class="foot__title">{t}</p><ul>'+''.join(f'<li><a href="{u}">{n}</a></li>' for u,n in ls)+'</ul></div>'
-    return f'''<footer class="foot"><div class="wrap foot__grid"><div><img src="img/logo-acg.png" width="110" height="51" alt="ACG"><p style="margin-top:16px">Ремонт автомобилей после ДТП.<br>ООО «АЦГ», УНП 590720306</p></div>
+    return f'''<footer class="foot"><div class="wrap foot__grid"><div><a class="foot__logo" href="./" aria-label="ACG, на главную"><img src="img/logo-acg.png" width="110" height="51" alt="ACG"></a><p style="margin-top:16px">Ремонт автомобилей после ДТП.<br>ООО «АЦГ», УНП 590720306</p></div>
 {col('После ДТП',[('primery-rabot.html','Примеры работ'),('remont-po-strahovke.html','Ремонт по страховке'),('chto-delat-posle-dtp.html','Что делать после ДТП'),('vosstanovlenie-geometrii-kuzova.html','Геометрия кузова')])}
 {col('Услуги',[('kuzovnoy-remont.html','Кузовной ремонт'),('pokraska-avtomobilya.html','Покраска автомобиля'),('remont-bamperov.html','Ремонт бамперов'),('zamena-lobovogo-stekla.html','Замена лобового стекла'),('polirovka-avtomobilya.html','Полировка автомобиля')])}
 <div><p class="foot__title">Контакты</p><ul><li><a href="tel:{TEL}">{PHONE}</a></li><li><a href="mailto:{MAIL}">{MAIL}</a></li><li>Гродненский район, д. Каролино, 60а</li><li>Пн–Пт 9:00–19:00<br>Сб 9:00–14:00</li></ul></div></div></footer>

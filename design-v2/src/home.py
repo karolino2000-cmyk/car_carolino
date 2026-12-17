@@ -4,15 +4,17 @@ from parts import *
 hy,to,au=WORKS
 CROSS='<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="none" stroke="#8d9296" stroke-width="2"/><path d="m9 9 8 8m0-8-8 8" stroke="#8d9296" stroke-width="2"/></svg>'
 
+CAMERA='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h2.3l1.4-2h7.6l1.4 2h2.3A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5Z"/><circle cx="12" cy="13" r="3.5"/></svg>'
 def quick():
-    return '''<form class="quick" data-lead data-default="Нужна оценка ремонта после ДТП. Перезвоните мне." method="post" action="mail.php" enctype="multipart/form-data" novalidate>
+    """Форма первого экрана: телефон и несколько фото, отправка в send.php (PHPMailer)."""
+    return f'''<form class="quick" data-lead data-multi data-default="Нужна оценка ремонта после ДТП. Перезвоните мне." method="post" action="send.php" enctype="multipart/form-data" novalidate>
 <input class="form__trap" type="text" name="check_val" tabindex="-1" autocomplete="off" aria-hidden="true">
 <input type="hidden" name="pos-name" value="Быстрая оценка с первого экрана">
-<label class="drop"><input type="file" accept="image/jpeg,image/png,image/webp" multiple>Добавить фото</label>
-<label class="quick__phone"><span class="vh">Телефон</span><input type="tel" name="phone" autocomplete="tel" inputmode="tel" placeholder="Ваш телефон" required></label>
-<ul class="thumbs"></ul>
-<button class="btn" type="submit">Узнать стоимость ремонта</button>
-<p class="form__status" role="status" aria-live="polite"></p></form>'''
+<label class="quick__drop"><input type="file" accept="image/jpeg,image/png,image/webp" multiple>{CAMERA}<span><strong>Добавить фото повреждений</strong><small>До 6 фото: JPG, PNG или WebP</small></span></label>
+<ul class="thumbs" aria-label="Выбранные фото"></ul>
+<div class="quick__row"><label class="quick__phone"><span class="vh">Телефон</span><input type="tel" name="phone" autocomplete="tel" inputmode="tel" placeholder="+375 (__) ___-__-__" data-mask required aria-describedby="quick-status"></label>
+<button class="btn" type="submit"><span class="btn__spin" aria-hidden="true"></span><span class="btn__text">Узнать стоимость ремонта</span></button></div>
+<p class="form__status" id="quick-status" role="status" aria-live="polite"></p></form>'''
 
 # зона, вкладка, заголовок, текст, пункты, ссылка, текст заявки
 DAMAGE=[
@@ -65,13 +67,21 @@ ICON={
  'truck':'<path d="M3 6h11v10H3ZM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
 }
 ic=lambda k:f'<span class="versus__ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICON[k]}</svg></span>'
+# Строки сравнения идут парами по смыслу: оборудование, гарантия, цена. Тексты с действующего сайта.
+US=[('tool','Своё оборудование','Стапель, подбор краски на компьютере'),('shield','Гарантия','На все виды услуг'),('calc','Расчёт по нормативам','Нормативы изготовителя в AudaTex'),('doc','Документы для страховой','О ремонте и оплате'),('truck','Запчасти','Доставка новых и б/у')]
+THEM=[('Нет оборудования','Нечем точно определить повреждения'),('Нет гарантии','За ремонт никто не отвечает'),('Цена ниже','Но и качество ей соответствует')]
+def vs_row(icon,title,text): return f'<li>{icon}<span class="vs-card__text"><strong>{title}</strong>{text}</span></li>'
+def vs_media(photo,alt,cls): return f'<div class="vs-card__media">{img(photo,alt,"vs-card__img "+cls,"(max-width:820px) 100vw, 55vw")}</div>'
 def versus():
-    us=[('tool','Специальное оборудование: стапель, подбор краски на компьютере'),('shield','Гарантия на все виды услуг'),('calc','Расчёт по нормативам изготовителя в AudaTex'),('doc','Документы о ремонте и оплате для страховой'),('truck','Доставка запчастей, новых и б/у')]
-    them=['Цена ниже, но и качество ей соответствует','Нет оборудования, чтобы точно определить повреждения','Гарантии нет, за ремонт никто не отвечает']
-    good=''.join(f'<li>{ic(k)}{t}</li>' for k,t in us); bad=''.join(f'<li>{CROSS}{t}</li>' for t in them)
-    return f'''<div class="versus"><div class="versus__us"><h3>Автосервис ACG</h3><ul>{good}</ul><a class="btn" href="#ocenka">Оценить ремонт по фото</a></div>
+    good=''.join(vs_row(ic(k),t,d) for k,t,d in US); bad=''.join(vs_row(CROSS,t,d) for t,d in THEM)
+    return f'''<div class="versus"><article class="vs-card vs-card--acg">{vs_media('kuzov','Мастер ACG в рабочей форме осматривает автомобиль в автосервисе','vs-card__img--acg')}
+<div class="vs-card__head"><img class="vs-card__logo" src="img/logo-acg.png" width="110" height="51" alt="ACG"><h3>Автосервис ACG</h3></div>
+<ul class="vs-card__list">{good}</ul>
+<div class="vs-card__foot"><a class="btn" href="#ocenka">Оценить ремонт по фото</a><p class="vs-card__years"><b>Более 15 лет</b>работаем и берёмся за сложные случаи после аварий</p></div></article>
 <span class="versus__vs" aria-hidden="true">vs</span>
-<div class="versus__them"><h3>Гараж Петровича</h3><ul>{bad}</ul></div></div>'''
+<article class="vs-card vs-card--them">{vs_media('garazh','Повреждённый автомобиль после удара','')}
+<div class="vs-card__head"><h3>Гаражный ремонт</h3></div>
+<ul class="vs-card__list">{bad}</ul></article></div>'''
 
 STAGES=[('Диагностика','Определяем сложность повреждений, ищем скрытые.'),('Кузовные работы','Сварка, арматурные работы, рихтовка, геометрия кузова.'),('Подготовка','Зачищаем, обезжириваем, грунтуем для защиты от коррозии.'),('Покраска','Подбираем краску на компьютере и красим.'),('Лак и переходы','Покрываем лаком, убираем напыл, доводим цвет до однородного.'),('Защитная полировка','По согласованию с вами.')]
 
@@ -85,7 +95,7 @@ def promo():
 def home_body(section,head):
     return f'''<section class="hero">{img('ceh','','hero__bg','100vw',False)}<div class="wrap hero__grid"><div><p class="hero__kicker">Каролино, 2 км от Гродно</p><h1>Ремонт авто после ДТП в Гродно</h1>
 <p class="hero__lead">Вернём машине форму, цвет и заводские размеры кузова. По КАСКО, автогражданке или за свой счёт.</p>
-{quick()}<p class="hero__meta">Каролино, 60а. <span class="nowrap">Пн–Пт 9:00–19:00,</span> <span class="nowrap">Сб 9:00–14:00</span></p></div>
+{quick()}</div>
 <div class="hero__frame">{compare(hy,True)}<p class="compare-note"><a href="{hy['slug']}.html">Hyundai после лобового удара: ремонт занял 13 дней</a></p></div></div><div class="wrap"><ul class="facts"><li><svg class="facts__ic" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/></svg><strong>Более 15 лет работы</strong>Берёмся за сложные случаи после аварий</li><li><svg class="facts__ic" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg><strong>Договоры со страховыми</strong>КАСКО и автогражданка</li><li><svg class="facts__ic" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5a4 4 0 0 0 4.9 4.9L21 12l-9 9-3-3 9-9-1.6-1.6a4 4 0 0 0-4.9-4.9L14 5"/></svg><strong>Работаем на стапеле</strong>Возвращаем размеры кузова</li><li><svg class="facts__ic" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><strong>Гарантия</strong>На все виды услуг</li></ul></div></section>
 {section(head('Что повреждено?','Нажмите на часть машины: покажем, что проверить и как это ремонтируют.')+damage())}
 {section(head('Восстановленные автомобили: до и после ДТП')+works(),'block--dark','gallery')}
