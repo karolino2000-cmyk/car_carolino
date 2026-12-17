@@ -61,7 +61,7 @@ ICO=lambda d:f'<svg class="infobar__ic" width="16" height="16" viewBox="0 0 24 2
 PIN=ICO('<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>')
 CLOCK=ICO('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>')
 def infobar():
-    return f'<div class="infobar"><div class="wrap infobar__row"><a class="infobar__item" href="{YMAP}" target="_blank" rel="noopener">{PIN}<span>Каролино, 60а</span></a><p class="infobar__item">{CLOCK}<span class="infobar__long">Пн–Пт 9:00–19:00, Сб 9:00–14:00</span><span class="infobar__short">Пн–Пт 9–19, Сб 9–14</span></p></div></div>'
+    return f'<div class="infobar"><div class="wrap infobar__row"><a class="infobar__item" href="{YMAP}" target="_blank" rel="noopener">{PIN}<span>Каролино, 60а</span></a><p class="infobar__item">{CLOCK}<span class="infobar__long">Пн–Пт 9:00–19:00, Сб 9:00–14:00</span><span class="infobar__short">Пн–Пт 9–19, Сб 9–14</span></p><p class="infobar__item infobar__item--end">Гаражный ремонт</p></div></div>'
 def header(current):
     links=''.join(services_menu(current) if x==SUB else f'<a href="{x[0]}"{cur(x[0],current)}>{x[1]}</a>' for x in NAV)
     return f'''<a class="skip" href="#main">К содержанию</a>
