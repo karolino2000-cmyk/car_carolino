@@ -19,9 +19,16 @@ BUSINESS={"@type":["AutoBodyShop","AutoRepair","LocalBusiness"],"@id":BASE+"#aut
  "geo":{"@type":"GeoCoordinates","latitude":53.6284143,"longitude":23.7050005},"areaServed":[{"@type":"City","name":"Гродно"},{"@type":"AdministrativeArea","name":"Гродненский район"}],
  "openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"09:00","closes":"19:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Saturday","opens":"09:00","closes":"14:00"}],"sameAs":[YMAP]}
 ORG={"@id":BASE+"#autoservice"}
+# Каталог услуг с ценами для разметки организации: страница услуги → ключ цены
+CATALOG={'kuzovnoy-remont':'kuzov','vosstanovlenie-geometrii-kuzova':'geometriya','pokraska-avtomobilya':'pokraska','remont-bamperov':'bamper','zamena-lobovogo-stekla':'steklo','polirovka-avtomobilya':'polirovka'}
+BUSINESS["hasOfferCatalog"]={"@type":"OfferCatalog","name":"Услуги и цены","itemListElement":[{**price_ld(k),"itemOffered":{"@type":"Service","name":PAGES[s][0],"url":f"{BASE}{s}.html"},"description":price_text(k)} for s,k in CATALOG.items()]}
 def faq_ld(items): return {"@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":plain(a)}} for q,a in items]}
 def trail_ld(trail,url): return {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":i+1,"name":t,"item":url if i==len(trail)-1 else BASE+u.lstrip('/')} for i,(u,t) in enumerate(trail)]}
-def service_ld(name,kind,desc,url): return {"@type":"Service","@id":url+"#service","name":name,"serviceType":kind,"description":desc,"provider":ORG,"areaServed":{"@type":"City","name":"Гродно"},"url":url}
+def service_ld(name,kind,desc,url,key=None):
+    ld={"@type":"Service","@id":url+"#service","name":name,"serviceType":kind,"description":desc,"provider":ORG,"areaServed":{"@type":"City","name":"Гродно"},"url":url}
+    offer=price_ld(key)
+    if offer: ld["offers"]={**offer,"url":url,"description":f"{price_text(key)}. {PRICE_FINAL}"}
+    return ld
 def article_ld(h,desc,url,images): return {"@type":"Article","headline":h,"description":desc,"datePublished":TODAY,"dateModified":TODAY,"inLanguage":"ru","image":images,"author":ORG,"publisher":ORG,"mainEntityOfPage":url}
 
 def page(slug,title,desc,body,graph,og='img/og.jpg',og_type='website'):
@@ -52,7 +59,7 @@ def page(slug,title,desc,body,graph,og='img/og.jpg',og_type='website'):
 {body}
 </main>
 {footer()}
-<script src="js/settings.js?v={VER}" defer></script><script src="js/phone.js?v={VER}" defer></script><script src="js/app.js?v={VER}" defer></script><script src="js/form.js?v={VER}" defer></script>
+<script src="js/settings.js?v={VER}" defer></script><script src="js/phone.js?v={VER}" defer></script>{'<script src="js/reviews.js?v='+VER+'" defer></script>' if slug=='index' else ''}<script src="js/app.js?v={VER}" defer></script><script src="js/form.js?v={VER}" defer></script>
 </body>
 </html>
 ''')
@@ -68,7 +75,7 @@ def service_stages(slug):
 MORE=['remont-po-strahovke','primery-rabot','chto-delat-posle-dtp','kuzovnoy-remont','vosstanovlenie-geometrii-kuzova','pokraska-avtomobilya','remont-bamperov']
 def more(slug,n=6): return section(head('Читайте также')+cards([m for m in MORE if m!=slug][:n]))
 def aside(key=None):
-    price=f'<div><h3>Стоимость</h3><p class="aside__price price__empty" data-price="{key}" style="margin-top:10px">по оценке</p></div><p>Точную сумму называем после осмотра и дефектовки.</p>' if key else '<h3>Пострадала машина?</h3><p>Пришлите фото повреждений, назовём предварительную стоимость ремонта.</p>'
+    price=f'<div><h3>Стоимость</h3><p class="aside__price{"" if PRICES.get(key) else " price__empty"}" style="margin-top:10px">{price_text(key)}</p></div><p>{PRICE_FINAL}</p>' if key else '<h3>Пострадала машина?</h3><p>Пришлите фото повреждений, назовём предварительную стоимость ремонта.</p>'
     return f'<aside class="aside">{price}<a class="btn" href="#ocenka">Оценить по фото</a><a class="btn btn--line" href="tel:{TEL}">{PHONE}</a></aside>'
 def layout(body,key=None): return section(f'<div class="layout"><div class="prose">{body}</div>{aside(key)}</div>')
 
@@ -81,7 +88,7 @@ def service(slug,c):
     stages='<ol class="steps">'+''.join(f'<li>{x}</li>' for x in st)+'</ol>'
     w=[x for x in WORKS if x['id']==case]
     body=page_hero(h1,lead,trail,photo)+layout(intro+body_text+'<h2>Этапы работы</h2>'+stages,key)+(section(head('Пример ремонта')+work(w[0]),'block--primer') if w else '')+section(head('Частые вопросы')+faq(c['faq']),'','faq')+quote(trail[1][1])+more(slug)
-    page(slug,title,desc,body,[trail_ld(trail,url),service_ld(h1,trail[1][1],desc,url),faq_ld(c['faq'])])
+    page(slug,title,desc,body,[trail_ld(trail,url),service_ld(h1,trail[1][1],desc,url,key),faq_ld(c['faq'])])
 
 def info(slug,c,og_type='website'):
     url=f'{BASE}{slug}.html'; trail=[('/','Главная'),(slug+'.html',c['crumb'])]

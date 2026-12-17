@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  var settings = window.ACG_SETTINGS || { prices: {}, messengers: {} };
+  var settings = window.ACG_SETTINGS || { messengers: {} };
   var $$ = function (selector, root) { return Array.prototype.slice.call((root || document).querySelectorAll(selector)); };
 
   function track(goal) {
@@ -8,14 +8,6 @@
     if (typeof window.gtag === 'function') window.gtag('event', goal, params);
     if (typeof window.ym === 'function') window.ym(109160425, 'reachGoal', goal, params);
   }
-
-  /* Цены из settings.js */
-  $$('[data-price]').forEach(function (node) {
-    var value = String(settings.prices[node.dataset.price] || '').trim();
-    if (!value) return;
-    node.textContent = 'от ' + value + ' BYN';
-    node.classList.remove('price__empty');
-  });
 
   /* Мессенджеры из settings.js */
   var MESSENGERS = {

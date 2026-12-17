@@ -288,6 +288,32 @@ a.infobar__item:hover{color:#fff}
 .card__text span{color:var(--muted);font-size:.95rem;line-height:1.45}
 .card__go{position:absolute;right:18px;bottom:20px;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--bg);transition:background-color .18s}
 .card:hover .card__img img{transform:scale(1.05)}.card:hover .card__go{background:var(--yellow)}
+/* Отзывы клиентов: лента со scroll-snap, 3/2/1 карточки */
+.rev__summary{display:flex;align-items:center;gap:10px;margin:0}.rev__summary b{color:var(--ink);font:500 1.3rem/1 var(--head)}
+.rev__viewport{overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;margin:-12px 0;padding:12px 0}
+.rev__viewport::-webkit-scrollbar{display:none}
+.rev__track{--per:3;display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - (var(--per) - 1)*16px)/var(--per));gap:16px;margin:0;padding:0;list-style:none}
+.rev__card{scroll-snap-align:start}
+.rev__card article{display:flex;flex-direction:column;gap:14px;height:100%;padding:26px;border-radius:var(--r);background:var(--card);box-shadow:var(--shadow)}
+.rev__head{display:flex;align-items:center;gap:12px}
+.rev__avatar{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--yellow);font:500 1.1rem/1 var(--head)}
+.rev__author{margin:0;font-weight:600;line-height:1.3}.rev__head time{color:var(--muted);font-size:.9rem}
+.rev__stars{display:flex;gap:2px;color:#d3d6da;font-size:1.15rem;line-height:1}.rev__stars .is-on{color:var(--yellow)}
+.rev__text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden;line-height:1.55}
+.rev__text p{margin:0}
+.rev__card.is-open .rev__text{display:block;-webkit-line-clamp:unset}
+.rev__more{align-self:flex-start;padding:0;border:0;background:none;color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.rev__src{display:inline-flex;align-items:center;gap:8px;margin-top:auto;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem;text-decoration:none}
+a.rev__src:hover{color:var(--ink)}
+.rev__nav{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:24px}
+.rev__arrow{display:grid;place-items:center;width:48px;height:48px;border:0;border-radius:50%;background:var(--card);box-shadow:var(--shadow);color:var(--ink);cursor:pointer}
+.rev__arrow:hover{background:var(--yellow)}.rev__arrow:disabled{opacity:.35;cursor:default;background:var(--card)}
+.rev__dots{display:flex;gap:8px}
+.rev__dots button{width:10px;height:10px;padding:0;border:0;border-radius:5px;background:#c4c8cd;cursor:pointer;transition:width .2s,background-color .2s}
+.rev__dots button[aria-current=true]{width:28px;background:var(--ink)}
+.rev__actions{margin-top:28px;justify-content:center}
+@media (max-width:1100px){.rev__track{--per:2}}
+@media (max-width:640px){.rev__track{--per:1}.rev__card article{padding:22px}}
 .contacts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(28px,5vw,72px);align-items:center}
 .block--dark .spec dd a{color:var(--yellow)}
 .map{display:grid;place-items:center;min-height:440px;background:var(--coal);border-radius:var(--r);overflow:hidden;text-align:center;padding:24px}

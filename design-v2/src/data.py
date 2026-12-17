@@ -30,6 +30,39 @@ WORKS=[
 <h2>Скрытые повреждения и страховая</h2><p>Если при дефектовке нашлось то, чего нет в акте, страховой подают заявление на дополнительный осмотр до начала ремонта. Подробнее: <a href="remont-po-strahovke.html">ремонт по страховке</a>.</p>'''),
 ]
 
+# Цены от заказчика, 17.12.2026: ключ → (сумма в BYN, «от» или точная цена, единица). None = «по оценке».
+PRICES={
+ 'dtp':None,
+ 'kuzov':(350,True,''),
+ 'geometriya':(500,True,''),
+ 'stapel':(500,True,''),
+ 'pokraska':(400,True,'за элемент'),
+ 'bamper':(300,True,''),
+ 'steklo':(80,False,''),
+ 'polirovka':(200,True,'за элемент'),
+}
+PRICE_FINAL='Окончательная стоимость ремонта определяется после оценки повреждений автомобиля.'
+def price_text(key):
+    p=PRICES.get(key)
+    if not p: return 'по оценке'
+    value,from_,unit=p
+    return ' '.join(x for x in ('от' if from_ else '',f'{value} BYN',unit) if x)
+def price_ld(key):
+    """Цена для Schema.org: точная → price, «от» → minPrice; единица → unitText."""
+    p=PRICES.get(key)
+    if not p: return None
+    value,from_,unit=p
+    spec={"@type":"UnitPriceSpecification","priceCurrency":"BYN",("minPrice" if from_ else "price"):value}
+    if unit: spec["unitText"]=unit
+    return {"@type":"Offer","priceCurrency":"BYN","priceSpecification":spec,**({} if from_ else {"price":value})}
+
+# Отзывы клиентов для блока на главной. Добавлять только настоящие отзывы из Google Карт
+# со ссылкой на оригинал, не изменяя текст. Пустой список: блок показывает оценку и кнопки без карточек.
+# Формат: dict(author='Имя автора', rating=5, date='2026-11-02', text='Текст отзыва', url='ссылка на отзыв')
+REVIEWS=[]
+GOOGLE_PLACE_ID=''  # если указать Place ID, кнопка «Оставить отзыв» откроет сразу форму отзыва
+REVIEW_URL=f'https://search.google.com/local/writereview?placeid={GOOGLE_PLACE_ID}' if GOOGLE_PLACE_ID else GMAP
+
 # Каталог страниц для меню услуг и карточек «Читайте также»: адрес → название, пояснение, картинка
 PAGES={
  'kuzovnoy-remont':('Кузовной ремонт','Рихтовка, сварка и замена деталей после ударов','img/photo/kuzov-720.webp'),

@@ -21,7 +21,7 @@ def spec(w): return f'<dl class="spec"><div><dt>Повреждения</dt><dd>{
 def work(w,level='h3'):
     return f'<article class="work"><div class="work__media">{compare(w)}</div><div><{level}>{w["h"]}</{level}>{spec(w)}<a class="btn btn--line" href="{w["slug"]}.html">Подробнее о ремонте {w["brand"]}</a></div></article>'
 
-PRICE_NOTE='<p class="price-note">Окончательную стоимость называем после осмотра и дефектовки: часть повреждений после ДТП скрыта за бампером, крыльями и обшивкой. По фото даём предварительную оценку.</p>'
+PRICE_NOTE=f'<p class="price-note">{PRICE_FINAL} Часть повреждений после ДТП скрыта за бампером, крыльями и обшивкой. По фото даём предварительную оценку.</p>'
 
 def faq(items): return '<div class="faq">'+''.join(f'<details{" open" if i==0 else ""}><summary>{q}</summary><p>{a}</p></details>' for i,(q,a) in enumerate(items))+'</div>'
 def steps(items,cls=''): return f'<ol class="steps {cls}">'+''.join(f'<li><strong>{t}</strong>{d}</li>' for t,d in items)+'</ol>'
