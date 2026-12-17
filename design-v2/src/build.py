@@ -12,6 +12,9 @@ def counters():
     ym=[b for b in re.findall(r'<script[^>]*>(?:(?!</script>).)*</script>',s,re.S) if 'mc.yandex.ru/metrika' in b]; assert len(ym)==1
     return ga+'\n'+ym[0]+'\n<noscript><div><img src="https://mc.yandex.ru/watch/109160425" style="position:absolute;left:-9999px" alt=""></div></noscript>'
 COUNTERS=counters()
+# Версия для ?v= в ссылках на CSS и JS: хеш их содержимого, чтобы браузер не показывал старые стили после обновления.
+import hashlib
+VER=hashlib.md5(b''.join(f.read_bytes() for f in [HERE/'fonts.css',HERE/'site.css',*sorted((OUT/'js').glob('*.js'))])).hexdigest()[:8]
 
 BUSINESS={"@type":["AutoBodyShop","AutoRepair","LocalBusiness"],"@id":BASE+"#autoservice","name":"ACG","legalName":"ООО «АЦГ»","url":BASE,"logo":BASE+"img/logo-acg.png","image":BASE+"img/og.jpg","telephone":TEL,"email":MAIL,
  "description":"Восстановление автомобилей после ДТП: кузовной ремонт, геометрия кузова на стапеле, покраска, ремонт по страховке.",
