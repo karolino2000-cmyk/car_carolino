@@ -2,3 +2,4 @@
 __pycache__/
 *.pyc
 send-config.php
+mail-config.php
