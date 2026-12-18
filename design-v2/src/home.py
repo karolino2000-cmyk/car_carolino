@@ -11,7 +11,7 @@ def quick():
     return f'''<form class="quick" data-lead data-multi data-default="Нужна оценка ремонта после ДТП. Перезвоните мне." method="post" action="https://carolino.by/mail.php" enctype="multipart/form-data" novalidate>
 <input class="form__trap" type="text" name="check_val" tabindex="-1" autocomplete="off" aria-hidden="true">
 <input type="hidden" name="pos-name" value="Быстрая оценка с первого экрана">
-<label class="quick__drop"><input type="file" accept="image/jpeg,image/png,image/webp" multiple>{CAMERA}<span><strong>Добавить фото повреждений</strong><small>До 6 фото: JPG, PNG или WebP</small></span></label>
+<label class="quick__drop"><input type="file" accept="image/jpeg,image/png,image/webp" multiple>{CAMERA}<span><strong>Добавить фото повреждений</strong><small>Можно без фото или 3–10 разных: JPG, PNG или WebP, до 10 МБ</small></span></label>
 <ul class="thumbs" aria-label="Выбранные фото"></ul>
 <div class="quick__row"><label class="quick__phone"><span class="vh">Телефон</span><input type="tel" name="phone" autocomplete="tel" inputmode="numeric" placeholder="+375 (__) ___-__-__" data-mask required aria-describedby="quick-status"></label>
 <button class="btn" type="submit"><span class="btn__spin" aria-hidden="true"></span><span class="btn__text">Узнать стоимость ремонта</span></button></div>

@@ -33,7 +33,7 @@ def form(pos,insurance=True):
     return f'''<form class="form" data-lead method="post" action="https://carolino.by/mail.php" enctype="multipart/form-data" novalidate>
 <input class="form__trap" type="text" name="check_val" tabindex="-1" autocomplete="off" aria-hidden="true">
 <input type="hidden" name="pos-name" value="{pos}">
-<div><label class="drop"><input type="file" accept="image/jpeg,image/png,image/webp" multiple><strong>Добавить фото повреждений</strong>До 6 фото: машина целиком, повреждения вблизи, акт осмотра</label></div>
+<div><label class="drop"><input type="file" accept="image/jpeg,image/png,image/webp" multiple><strong>Добавить фото повреждений</strong>Опишите повреждение или добавьте 3–10 разных фото: машина целиком, повреждения вблизи, акт осмотра</label></div>
 <ul class="thumbs"></ul>
 <label class="field form__half">Имя<input type="text" name="name" autocomplete="name" maxlength="80"></label>
 <label class="field form__half">Телефон<input type="tel" name="phone" autocomplete="tel" inputmode="numeric" placeholder="+375 (__) ___-__-__" data-mask required></label>

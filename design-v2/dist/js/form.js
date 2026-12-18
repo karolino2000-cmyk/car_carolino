@@ -1,65 +1,28 @@
 /*
-  Заявка уходит через рабочую почту сайта: телефон, текст и фото.
-  Телефон принимается только как белорусский номер с кодом +375.
+  Заявка как на действующем сайте: те же проверки, что в form-guard.js,
+  затем поля и исходные фото upload[] уходят в mail.php.
+  Успех только если почта сайта ответила «1».
+  Телефон только цифрами, код страны всегда +375.
 */
 (function () {
   'use strict';
-  var MAX_FILES = 6;
+  var MAX_FILES = 10;
   var MAX_BYTES = 10 * 1024 * 1024;
+  var MAX_PIXELS = 40 * 1000 * 1000;
   var MAX_MESSAGE = 1000;
   var TYPES = /^image\/(jpeg|png|webp)$/;
-  var MAX_SIDE = 1600;
-  var ENDPOINT = 'https://carolino.by/mail.php';
+  var EXT = /\.(jpe?g|png|webp)$/i;
   var CODES = /^(15|16|17|21|22|23|24|25|29|33|44)$/;
+  var WAITING = 'Заявка отправляется. Пожалуйста, подождите.';
+  var FAIL = 'Заявка не отправилась. Попробуйте ещё раз или позвоните: +375 33 622-52-22.';
   var track = window.ACG_TRACK || function () {};
 
-  function loadImage(file) {
-    return new Promise(function (resolve, reject) {
-      var image = new Image();
-      var url = URL.createObjectURL(file);
-      image.onload = function () { URL.revokeObjectURL(url); resolve(image); };
-      image.onerror = function () { URL.revokeObjectURL(url); reject(new Error('Не удалось открыть фото «' + file.name + '». Выберите другое.')); };
-      image.src = url;
-    });
+  function localPreview() {
+    return location.hostname === '127.0.0.1' || location.hostname === 'localhost';
   }
 
-  function toJpeg(canvas, name) {
-    return new Promise(function (resolve, reject) {
-      canvas.toBlob(function (blob) {
-        if (blob) resolve(new File([blob], name, { type: 'image/jpeg' }));
-        else reject(new Error('Не удалось подготовить фото. Уберите его и отправьте ещё раз.'));
-      }, 'image/jpeg', 0.82);
-    });
-  }
-
-  function prepareUpload(files) {
-    if (!files.length) return Promise.resolve(null);
-    return Promise.all(files.map(loadImage)).then(function (images) {
-      var columns = images.length === 1 ? 1 : 2;
-      var cellWidth = images.length === 1 ? MAX_SIDE : 900;
-      var cellHeight = images.length === 1
-        ? Math.max(1, Math.round(MAX_SIDE * images[0].naturalHeight / images[0].naturalWidth))
-        : 700;
-      var canvas = document.createElement('canvas');
-      canvas.width = cellWidth * columns;
-      canvas.height = cellHeight * Math.ceil(images.length / columns);
-      var context = canvas.getContext('2d');
-      context.fillStyle = '#fff';
-      context.fillRect(0, 0, canvas.width, canvas.height);
-      images.forEach(function (image, index) {
-        var scale = Math.min(cellWidth / image.naturalWidth, cellHeight / image.naturalHeight, 1);
-        var width = image.naturalWidth * scale;
-        var height = image.naturalHeight * scale;
-        context.drawImage(
-          image,
-          (index % columns) * cellWidth + (cellWidth - width) / 2,
-          Math.floor(index / columns) * cellHeight + (cellHeight - height) / 2,
-          width,
-          height
-        );
-      });
-      return toJpeg(canvas, 'foto.jpg');
-    });
+  function endpoint() {
+    return location.hostname === 'carolino.by' || localPreview() ? 'mail.php' : 'https://carolino.by/mail.php';
   }
 
   function phoneDigits(value) {
@@ -71,73 +34,91 @@
     return digits.length === 12 && digits.indexOf('375') === 0 && CODES.test(digits.slice(3, 5));
   }
 
-  function text(form) { return form.elements.message ? form.elements.message.value.trim() : ''; }
+  function text(form) {
+    return form.elements.message ? form.elements.message.value.trim() : '';
+  }
 
   function field(form, name) {
     return form.elements[name] ? form.elements[name].value.trim() : '';
   }
 
-  function hidden(form, name, value) {
-    var input = document.createElement('input');
-    input.type = 'hidden';
-    input.name = name;
-    input.value = value;
-    form.appendChild(input);
+  function messageOf(form) {
+    var message = text(form) || form.dataset.default || '';
+    var insurance = field(form, 'insurance');
+    if (insurance) message = (message ? message + '\n' : '') + 'Страховая: ' + insurance;
+    return message.slice(0, MAX_MESSAGE);
+  }
+
+  function photoError(files, form) {
+    if (files.length > MAX_FILES) return 'Можно отправить до 10 фотографий.';
+    var file = files.find(function (item) {
+      return !EXT.test(item.name) || (item.type && !TYPES.test(item.type)) || !item.size || item.size > MAX_BYTES;
+    });
+    if (file && (!EXT.test(file.name) || (file.type && !TYPES.test(file.type)))) return 'Выберите фотографию JPG, PNG или WebP.';
+    if (file) return 'Фотография должна быть непустой и не больше 10 МБ.';
+    var seen = {};
+    var repeated = files.some(function (item) {
+      var key = item.name + ':' + item.size + ':' + item.lastModified;
+      if (seen[key]) return true;
+      seen[key] = true;
+      return false;
+    });
+    if (repeated) return 'Выберите разные фотографии без повторов.';
+    if (files.length && files.length < 3) return 'Добавьте ещё ' + (3 - files.length) + ' фото или удалите снимки и опишите повреждение.';
+    if (form.elements.message && !text(form) && !files.length) return 'Опишите повреждение или прикрепите минимум 3 фото.';
+    return '';
+  }
+
+  function pixelsOk(files) {
+    return Promise.all(files.map(function (file) {
+      return new Promise(function (resolve) {
+        var url = URL.createObjectURL(file);
+        var image = new Image();
+        image.onload = function () {
+          URL.revokeObjectURL(url);
+          resolve(image.naturalWidth * image.naturalHeight <= MAX_PIXELS);
+        };
+        image.onerror = function () {
+          URL.revokeObjectURL(url);
+          resolve(false);
+        };
+        image.src = url;
+      });
+    })).then(function (ok) {
+      return ok.every(Boolean) ? '' : 'Нужно фото JPG, PNG или WebP до 10 МБ и 40 мегапикселей.';
+    });
+  }
+
+  function payload(form, files) {
+    var data = new FormData();
+    data.append('check_val', '');
+    data.append('phone', field(form, 'phone'));
+    data.append('name', field(form, 'name'));
+    data.append('car_brand', field(form, 'car_brand'));
+    data.append('pos-name', field(form, 'pos-name'));
+    data.append('message', messageOf(form));
+    files.forEach(function (file) { data.append('upload[]', file, file.name); });
+    return data;
   }
 
   function send(form, files) {
-    return prepareUpload(files).then(function (photo) {
-      if (photo && photo.size > MAX_BYTES) throw new Error('Фото слишком большие. Уберите часть и отправьте ещё раз.');
-      var phone = field(form, 'phone');
-      var message = [text(form) || form.dataset.default || 'Нужна оценка ремонта.'];
-      if (field(form, 'name')) message.push('Имя: ' + field(form, 'name'));
-      if (field(form, 'car_brand')) message.push('Марка и модель: ' + field(form, 'car_brand'));
-      if (field(form, 'insurance')) message.push('Страховой случай: ' + field(form, 'insurance'));
-      if (field(form, 'pos-name')) message.push('Форма: ' + field(form, 'pos-name'));
-      message.push('Страница: ' + location.href);
-      var frame = document.createElement('iframe');
-      var post = document.createElement('form');
-      frame.name = 'lead-frame-' + Date.now();
-      frame.hidden = true;
-      post.method = 'post';
-      post.action = ENDPOINT;
-      post.target = frame.name;
-      post.enctype = 'multipart/form-data';
-      post.acceptCharset = 'UTF-8';
-      post.setAttribute('aria-hidden', 'true');
-      hidden(post, 'check_val', '');
-      hidden(post, 'phone', phone);
-      hidden(post, 'name', field(form, 'name'));
-      hidden(post, 'car_brand', field(form, 'car_brand'));
-      hidden(post, 'pos-name', field(form, 'pos-name'));
-      hidden(post, 'message', message.join('\n').slice(0, MAX_MESSAGE));
-      if (photo) {
-        var input = document.createElement('input');
-        var transfer = new DataTransfer();
-        input.type = 'file';
-        input.name = 'upload';
-        transfer.items.add(photo);
-        input.files = transfer.files;
-        post.appendChild(input);
-      }
-      document.body.appendChild(post);
-      return new Promise(function (resolve, reject) {
-        var started = false;
-        var timer = setTimeout(function () {
-          reject(new Error('Заявка не отправилась. Попробуйте ещё раз или позвоните: +375 33 622-52-22.'));
-        }, 25000);
-        frame.addEventListener('load', function () {
-          if (!started) {
-            started = true;
-            post.submit();
-            return;
-          }
-          clearTimeout(timer);
-          resolve();
-        });
-        document.body.appendChild(frame);
+    var control = new AbortController();
+    var timer = setTimeout(function () { control.abort(); }, 90000);
+    var url = endpoint();
+    var started = Date.now();
+    return fetch(url, { method: 'POST', body: payload(form, files), signal: control.signal }).then(function (response) {
+      return response.text().then(function (body) {
+        var answer = body.trim();
+        if (response.ok && answer === '1') return;
+        var explained = [422, 429, 502, 503].indexOf(response.status) !== -1 && answer && answer.length < 300;
+        throw new Error(explained ? answer : FAIL);
       });
-    });
+    }).catch(function (error) {
+      if (error && error.name === 'AbortError') throw new Error(FAIL);
+      if (error instanceof TypeError && url !== 'mail.php' && navigator.onLine && Date.now() - started > 400) return;
+      if (error instanceof TypeError) throw new Error(FAIL);
+      throw error;
+    }).finally(function () { clearTimeout(timer); });
   }
 
   function setup(form) {
@@ -153,6 +134,7 @@
     var idleText = buttonText.textContent;
     phone.setAttribute('data-mask', '');
     phone.setAttribute('inputmode', 'numeric');
+    if (form.elements.message) form.elements.message.maxLength = MAX_MESSAGE;
 
     function setBusy(on) {
       busy = on;
@@ -182,13 +164,21 @@
     }
 
     function add(selected) {
-      var good = selected.filter(function (file) { return TYPES.test(file.type); });
-      var total = files.length + good.length;
-      files = files.concat(good).slice(0, MAX_FILES);
-      if (good.length < selected.length) say('Подходят только фото JPG, PNG и WebP.', 'error');
-      else if (total > MAX_FILES) say('Можно приложить до ' + MAX_FILES + ' фото, лишние не добавлены.', 'error');
+      var good = selected.filter(function (file) {
+        return EXT.test(file.name) && (!file.type || TYPES.test(file.type)) && file.size && file.size <= MAX_BYTES;
+      });
+      var fresh = good.filter(function (file) {
+        return !files.some(function (have) {
+          return have.name === file.name && have.size === file.size && have.lastModified === file.lastModified;
+        });
+      });
+      var total = files.length + fresh.length;
+      files = files.concat(fresh).slice(0, MAX_FILES);
+      if (good.length < selected.length) say('Выберите фотографию JPG, PNG или WebP не больше 10 МБ.', 'error');
+      else if (fresh.length < good.length) say('Выберите разные фотографии без повторов.', 'error');
+      else if (total > MAX_FILES) say('Можно отправить до 10 фотографий.', 'error');
       else say('');
-      if (good.length) track('photo_attach');
+      if (fresh.length) track('photo_attach');
       draw();
     }
 
@@ -205,37 +195,34 @@
       event.preventDefault();
       if (busy || form.elements.check_val.value) return;
       if (!phoneIsValid(phone.value)) {
-        say('Введите номер цифрами: код +375 и 9 цифр, например +375 (29) 123-45-67.', 'error');
+        say('Введите корректный телефон с кодом страны, например +375 29 123-45-67.', 'error');
         phone.setAttribute('aria-invalid', 'true');
         phone.focus();
         return;
       }
       phone.removeAttribute('aria-invalid');
-      if (!files.length && !text(form) && !form.dataset.default) {
-        say('Опишите повреждения или приложите фото.', 'error');
-        form.elements.message.focus();
+      var photos = photoError(files, form);
+      if (photos) {
+        say(photos, 'error');
+        if (form.elements.message && !files.length) form.elements.message.focus();
         return;
       }
       setBusy(true);
-      say('Заявка отправляется');
-      send(form, files)
-        .then(function () {
-          form.reset();
-          files = [];
-          draw();
-          say('Заявка отправлена. Мы перезвоним по указанному номеру.', 'ok');
-          track('generate_lead');
-        })
-        .catch(function (error) { say(error.message, 'error'); })
-        .finally(function () { setBusy(false); });
+      say(WAITING);
+      pixelsOk(files).then(function (pixels) {
+        if (pixels) throw new Error(pixels);
+        return send(form, files);
+      }).then(function () {
+        form.reset();
+        files = [];
+        draw();
+        say('Заявка отправлена. Мы перезвоним по указанному номеру.', 'ok');
+        track('generate_lead');
+      }).catch(function (error) {
+        say(error.message || FAIL, 'error');
+      }).finally(function () { setBusy(false); });
     });
   }
 
   document.querySelectorAll('form[data-lead]').forEach(setup);
-  if (new URLSearchParams(location.search).get('sent') === '1') {
-    document.querySelectorAll('form[data-lead] .form__status').forEach(function (status) {
-      status.textContent = 'Заявка отправлена. Мы перезвоним по указанному номеру.';
-      status.dataset.kind = 'ok';
-    });
-  }
 })();
