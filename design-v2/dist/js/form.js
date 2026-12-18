@@ -11,7 +11,7 @@
   var TYPES = /^image\/(jpeg|png|webp)$/;
   var MAX_SIDE = 1600;
   var MAIL = 'karolino2000@gmail.com';
-  var ENDPOINT = 'https://formsubmit.co/ajax/' + MAIL;
+  var ENDPOINT = 'https://formsubmit.co/' + MAIL;
   var CODES = /^(15|16|17|21|22|23|24|25|29|33|44)$/;
   var track = window.ACG_TRACK || function () {};
 
@@ -57,15 +57,19 @@
     return form.elements[name] ? form.elements[name].value.trim() : '';
   }
 
-  function parseJson(value) {
-    try { return JSON.parse(value); } catch (error) { return null; }
+  function returnUrl() {
+    var url = new URL(location.href);
+    url.searchParams.set('sent', '1');
+    url.hash = '';
+    return url.toString();
   }
 
-  function sendError(message) {
-    if (/activat/i.test(message || '')) {
-      return 'Чтобы письма начали приходить, откройте письмо на ' + MAIL + ' и нажмите Activate Form. Затем отправьте заявку ещё раз.';
-    }
-    return message || 'Письмо не отправилось. Попробуйте ещё раз или позвоните: +375 33 622-52-22.';
+  function hidden(form, name, value) {
+    var input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = name;
+    input.value = value;
+    form.appendChild(input);
   }
 
   function send(form, files) {
@@ -79,26 +83,32 @@
       if (field(form, 'insurance')) message.push('Страховой случай: ' + field(form, 'insurance'));
       if (field(form, 'pos-name')) message.push('Форма: ' + field(form, 'pos-name'));
       message.push('Страница: ' + location.href);
-      var data = new FormData();
-      data.append('_subject', 'Заявка с сайта ACG: ' + phone);
-      data.append('_template', 'table');
-      data.append('_captcha', 'false');
-      data.append('phone', phone);
-      data.append('message', message.join('\n').slice(0, MAX_MESSAGE + 400));
-      data.append('page', location.href);
-      photos.forEach(function (photo) { data.append('attachment', photo, photo.name); });
-      var abort = new AbortController();
-      var timer = setTimeout(function () { abort.abort(); }, 180000);
-      return fetch(ENDPOINT, { method: 'POST', body: data, signal: abort.signal, headers: { Accept: 'application/json' } })
-        .catch(function () { throw new Error('Нет связи. Проверьте интернет или позвоните: +375 33 622-52-22.'); })
-        .finally(function () { clearTimeout(timer); })
-        .then(function (response) {
-          return response.text().then(function (body) {
-            var json = parseJson(body) || {};
-            if (response.ok && (json.success === true || json.success === 'true')) return;
-            throw new Error(sendError(json.message));
-          });
-        });
+      var post = document.createElement('form');
+      post.method = 'post';
+      post.action = ENDPOINT;
+      post.enctype = 'multipart/form-data';
+      post.acceptCharset = 'UTF-8';
+      post.setAttribute('aria-hidden', 'true');
+      post.style.position = 'absolute';
+      post.style.left = '-9999px';
+      hidden(post, '_subject', 'Заявка с сайта ACG: ' + phone);
+      hidden(post, '_template', 'table');
+      hidden(post, '_captcha', 'false');
+      hidden(post, '_next', returnUrl());
+      hidden(post, 'phone', phone);
+      hidden(post, 'message', message.join('\n').slice(0, MAX_MESSAGE + 400));
+      photos.forEach(function (photo) {
+        var input = document.createElement('input');
+        var transfer = new DataTransfer();
+        input.type = 'file';
+        input.name = 'attachment';
+        transfer.items.add(photo);
+        input.files = transfer.files;
+        post.appendChild(input);
+      });
+      document.body.appendChild(post);
+      post.submit();
+      return new Promise(function () {});
     });
   }
 
@@ -120,7 +130,7 @@
       busy = on;
       button.disabled = on;
       form.setAttribute('aria-busy', String(on));
-      buttonText.textContent = on ? 'Отправляем…' : idleText;
+      buttonText.textContent = on ? 'Заявка отправляется' : idleText;
     }
 
     function say(text, kind) { status.textContent = text; status.dataset.kind = kind || ''; }
@@ -179,13 +189,13 @@
         return;
       }
       setBusy(true);
-      say(files.length ? 'Отправляем письмо с текстом и фото на ' + MAIL + '…' : 'Отправляем письмо на ' + MAIL + '…');
+      say('Заявка отправляется');
       send(form, files)
         .then(function () {
           form.reset();
           files = [];
           draw();
-          say('Заявка отправлена на ' + MAIL + '. Мы перезвоним по указанному номеру.', 'ok');
+          say('Заявка отправлена. Мы перезвоним по указанному номеру.', 'ok');
           track('generate_lead');
         })
         .catch(function (error) { say(error.message, 'error'); })
@@ -194,4 +204,10 @@
   }
 
   document.querySelectorAll('form[data-lead]').forEach(setup);
+  if (new URLSearchParams(location.search).get('sent') === '1') {
+    document.querySelectorAll('form[data-lead] .form__status').forEach(function (status) {
+      status.textContent = 'Заявка отправлена. Мы перезвоним по указанному номеру.';
+      status.dataset.kind = 'ok';
+    });
+  }
 })();
