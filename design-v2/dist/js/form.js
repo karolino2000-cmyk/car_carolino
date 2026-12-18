@@ -101,21 +101,85 @@
     return data;
   }
 
+  function hidden(form, name, value) {
+    var input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = name;
+    input.value = value;
+    form.appendChild(input);
+  }
+
+  function answerOf(body, ok) {
+    var answer = String(body || '').trim();
+    if (ok && answer === '1') return;
+    if (answer && answer !== '1' && answer.length < 300) throw new Error(answer);
+    throw new Error(FAIL);
+  }
+
+  function postFrame(form, files) {
+    var frame = document.createElement('iframe');
+    var post = document.createElement('form');
+    frame.name = 'lead-frame-' + Date.now();
+    frame.hidden = true;
+    post.method = 'post';
+    post.action = endpoint();
+    post.target = frame.name;
+    post.enctype = 'multipart/form-data';
+    post.acceptCharset = 'UTF-8';
+    post.hidden = true;
+    hidden(post, 'check_val', '');
+    hidden(post, 'phone', field(form, 'phone'));
+    hidden(post, 'name', field(form, 'name'));
+    hidden(post, 'car_brand', field(form, 'car_brand'));
+    hidden(post, 'pos-name', field(form, 'pos-name'));
+    hidden(post, 'message', messageOf(form));
+    if (files.length) {
+      var input = document.createElement('input');
+      var transfer = new DataTransfer();
+      input.type = 'file';
+      input.name = 'upload[]';
+      input.multiple = true;
+      files.forEach(function (file) { transfer.items.add(file); });
+      input.files = transfer.files;
+      post.appendChild(input);
+    }
+    document.body.appendChild(post);
+    return new Promise(function (resolve, reject) {
+      var started = false;
+      var timer = setTimeout(function () { finish(new Error(FAIL)); }, 90000);
+      function finish(error) {
+        clearTimeout(timer);
+        frame.remove();
+        post.remove();
+        if (error) reject(error);
+        else resolve();
+      }
+      frame.addEventListener('load', function () {
+        if (!started) {
+          started = true;
+          post.submit();
+          return;
+        }
+        var body = null;
+        try { body = frame.contentDocument.body.innerText; } catch (error) { body = null; }
+        if (body === null) {
+          finish();
+          return;
+        }
+        try { answerOf(body, true); finish(); } catch (error) { finish(error); }
+      });
+      document.body.appendChild(frame);
+    });
+  }
+
   function send(form, files) {
+    if (endpoint() !== 'mail.php') return postFrame(form, files);
     var control = new AbortController();
     var timer = setTimeout(function () { control.abort(); }, 90000);
-    var url = endpoint();
-    var started = Date.now();
-    return fetch(url, { method: 'POST', body: payload(form, files), signal: control.signal }).then(function (response) {
-      return response.text().then(function (body) {
-        var answer = body.trim();
-        if (response.ok && answer === '1') return;
-        var explained = [422, 429, 502, 503].indexOf(response.status) !== -1 && answer && answer.length < 300;
-        throw new Error(explained ? answer : FAIL);
-      });
+    return fetch('mail.php', { method: 'POST', body: payload(form, files), signal: control.signal }).then(function (response) {
+      return response.text().then(function (body) { answerOf(body, response.ok); });
     }).catch(function (error) {
       if (error && error.name === 'AbortError') throw new Error(FAIL);
-      if (error instanceof TypeError && url !== 'mail.php' && navigator.onLine && Date.now() - started > 400) return;
       if (error instanceof TypeError) throw new Error(FAIL);
       throw error;
     }).finally(function () { clearTimeout(timer); });
