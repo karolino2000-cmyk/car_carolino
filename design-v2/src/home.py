@@ -8,7 +8,7 @@ CROSS='<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circl
 CAMERA='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h2.3l1.4-2h7.6l1.4 2h2.3A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5Z"/><circle cx="12" cy="13" r="3.5"/></svg>'
 def quick():
     """Форма первого экрана: телефон только цифрами с кодом +375, письмо уходит на почту."""
-    return f'''<form class="quick" data-lead data-multi data-default="Нужна оценка ремонта после ДТП. Перезвоните мне." method="post" action="https://carolino.by/mail.php" enctype="multipart/form-data" novalidate>
+    return f'''<form class="quick" data-lead data-multi data-default="Нужна оценка ремонта после ДТП. Перезвоните мне." method="post" action="send.php" enctype="multipart/form-data" novalidate>
 <input class="form__trap" type="text" name="check_val" tabindex="-1" autocomplete="off" aria-hidden="true">
 <input type="hidden" name="pos-name" value="Быстрая оценка с первого экрана">
 <label class="quick__drop"><input type="file" accept="image/jpeg,image/png,image/webp" multiple>{CAMERA}<span><strong>Добавить фото повреждений</strong><small>Можно без фото или 3–10 разных: JPG, PNG или WebP, до 10 МБ</small></span></label>

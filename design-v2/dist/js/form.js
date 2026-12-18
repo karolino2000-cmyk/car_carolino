@@ -1,8 +1,6 @@
 /*
-  Заявка как на действующем сайте: те же проверки, что в form-guard.js,
-  затем поля и исходные фото upload[] уходят в mail.php.
-  Успех только если почта сайта ответила «1».
-  Телефон только цифрами, код страны всегда +375.
+  Заявка уходит на send.php в этой же папке: телефон, текст и исходные фото.
+  Ответ JSON {ok:true}. Телефон только цифрами, код страны всегда +375.
 */
 (function () {
   'use strict';
@@ -15,15 +13,8 @@
   var CODES = /^(15|16|17|21|22|23|24|25|29|33|44)$/;
   var WAITING = 'Заявка отправляется. Пожалуйста, подождите.';
   var FAIL = 'Заявка не отправилась. Попробуйте ещё раз или позвоните: +375 33 622-52-22.';
+  var opened = Date.now();
   var track = window.ACG_TRACK || function () {};
-
-  function localPreview() {
-    return location.hostname === '127.0.0.1' || location.hostname === 'localhost';
-  }
-
-  function endpoint() {
-    return location.hostname === 'carolino.by' || localPreview() ? 'mail.php' : 'https://carolino.by/mail.php';
-  }
 
   function phoneDigits(value) {
     return String(value || '').replace(/\D/g, '');
@@ -43,10 +34,7 @@
   }
 
   function messageOf(form) {
-    var message = text(form) || form.dataset.default || '';
-    var insurance = field(form, 'insurance');
-    if (insurance) message = (message ? message + '\n' : '') + 'Страховая: ' + insurance;
-    return message.slice(0, MAX_MESSAGE);
+    return (text(form) || form.dataset.default || '').slice(0, MAX_MESSAGE);
   }
 
   function photoError(files, form) {
@@ -96,88 +84,24 @@
     data.append('name', field(form, 'name'));
     data.append('car_brand', field(form, 'car_brand'));
     data.append('pos-name', field(form, 'pos-name'));
+    data.append('insurance', field(form, 'insurance'));
     data.append('message', messageOf(form));
+    data.append('elapsed', String(Date.now() - opened));
+    data.append('page', location.href);
     files.forEach(function (file) { data.append('upload[]', file, file.name); });
     return data;
   }
 
-  function hidden(form, name, value) {
-    var input = document.createElement('input');
-    input.type = 'hidden';
-    input.name = name;
-    input.value = value;
-    form.appendChild(input);
-  }
-
-  function answerOf(body, ok) {
-    var answer = String(body || '').trim();
-    if (ok && answer === '1') return;
-    if (answer && answer !== '1' && answer.length < 300) throw new Error(answer);
-    throw new Error(FAIL);
-  }
-
-  function postFrame(form, files) {
-    var frame = document.createElement('iframe');
-    var post = document.createElement('form');
-    frame.name = 'lead-frame-' + Date.now();
-    frame.hidden = true;
-    post.method = 'post';
-    post.action = endpoint();
-    post.target = frame.name;
-    post.enctype = 'multipart/form-data';
-    post.acceptCharset = 'UTF-8';
-    post.hidden = true;
-    hidden(post, 'check_val', '');
-    hidden(post, 'phone', field(form, 'phone'));
-    hidden(post, 'name', field(form, 'name'));
-    hidden(post, 'car_brand', field(form, 'car_brand'));
-    hidden(post, 'pos-name', field(form, 'pos-name'));
-    hidden(post, 'message', messageOf(form));
-    if (files.length) {
-      var input = document.createElement('input');
-      var transfer = new DataTransfer();
-      input.type = 'file';
-      input.name = 'upload[]';
-      input.multiple = true;
-      files.forEach(function (file) { transfer.items.add(file); });
-      input.files = transfer.files;
-      post.appendChild(input);
-    }
-    document.body.appendChild(post);
-    return new Promise(function (resolve, reject) {
-      var started = false;
-      var timer = setTimeout(function () { finish(new Error(FAIL)); }, 90000);
-      function finish(error) {
-        clearTimeout(timer);
-        frame.remove();
-        post.remove();
-        if (error) reject(error);
-        else resolve();
-      }
-      frame.addEventListener('load', function () {
-        if (!started) {
-          started = true;
-          post.submit();
-          return;
-        }
-        var body = null;
-        try { body = frame.contentDocument.body.innerText; } catch (error) { body = null; }
-        if (body === null) {
-          finish();
-          return;
-        }
-        try { answerOf(body, true); finish(); } catch (error) { finish(error); }
-      });
-      document.body.appendChild(frame);
-    });
-  }
-
   function send(form, files) {
-    if (endpoint() !== 'mail.php') return postFrame(form, files);
     var control = new AbortController();
     var timer = setTimeout(function () { control.abort(); }, 90000);
-    return fetch('mail.php', { method: 'POST', body: payload(form, files), signal: control.signal }).then(function (response) {
-      return response.text().then(function (body) { answerOf(body, response.ok); });
+    return fetch('send.php', { method: 'POST', body: payload(form, files), signal: control.signal }).then(function (response) {
+      return response.text().then(function (body) {
+        var data = null;
+        try { data = JSON.parse(body); } catch (error) { data = null; }
+        if (response.ok && data && data.ok) return;
+        throw new Error(data && data.error ? data.error : FAIL);
+      });
     }).catch(function (error) {
       if (error && error.name === 'AbortError') throw new Error(FAIL);
       if (error instanceof TypeError) throw new Error(FAIL);
@@ -207,7 +131,11 @@
       buttonText.textContent = on ? 'Заявка отправляется' : idleText;
     }
 
-    function say(text, kind) { status.textContent = text; status.dataset.kind = kind || ''; }
+    function say(text, kind) {
+      status.textContent = text;
+      status.dataset.kind = kind || '';
+      if (text) status.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
 
     function draw() {
       list.textContent = '';
@@ -272,7 +200,7 @@
         return;
       }
       setBusy(true);
-      say(WAITING);
+      say(WAITING, 'wait');
       pixelsOk(files).then(function (pixels) {
         if (pixels) throw new Error(pixels);
         return send(form, files);

@@ -95,6 +95,7 @@ a.infobar__item:hover{color:#fff}
 .quick__phone input[aria-invalid=true]{border-color:#ff6b6b;background:#fff4f4}
 .quick .btn{min-height:58px;font-size:1.05rem}
 .quick .form__status{margin:0;font-size:.95rem;color:#e3e5e8}.quick .form__status:empty{display:none}
+.quick .form__status[data-kind=wait]{color:#e3e5e8}
 .quick .form__status[data-kind=ok]{padding:12px 14px;border-radius:12px;background:rgba(80,200,120,.16);color:#b9f3cc}
 .quick[aria-busy=true] .quick__drop,.quick[aria-busy=true] .thumbs{opacity:.55;pointer-events:none}
 .btn__spin{display:none;width:18px;height:18px;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
@@ -259,7 +260,9 @@ a.infobar__item:hover{color:#fff}
 .thumbs li{position:relative}.thumbs img{width:84px;height:64px;object-fit:cover;border-radius:10px}
 .thumbs button{position:absolute;right:-8px;top:-8px;width:28px;height:28px;border:2px solid #fff;border-radius:50%;background:var(--ink);color:#fff;cursor:pointer;line-height:1}
 .form__status{margin:0;font-weight:500}.form__status:empty{display:none}
-.form__status[data-kind=error]{color:#b00f19}.quick .form__status[data-kind=error]{color:#ffb9b9}
+.form__status[data-kind=wait]{color:var(--muted)}
+.form__status[data-kind=error]{padding:12px 14px;border-radius:12px;background:#fde8ea;color:#b00f19}
+.quick .form__status[data-kind=error]{background:rgba(255,80,80,.16);color:#ffb9b9}
 .form__status[data-kind=ok]{padding:14px 18px;border-radius:12px;background:#dff3df;color:var(--ink)}
 .form__trap{position:absolute!important;left:-9999px}
 

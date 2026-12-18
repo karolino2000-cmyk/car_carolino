@@ -122,5 +122,12 @@ for w in WORKS: work_page(w)
 slugs=['']+[f'{k}.html' for k in (*SERVICES,*[n for n in NEW],*[w['slug'] for w in WORKS])]
 (OUT/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{BASE}{p}</loc><lastmod>{TODAY}</lastmod></url>\n' for p in slugs)+'</urlset>\n')
 shutil.copy(SRC/'robots.txt',OUT/'robots.txt')
+shutil.copy(HERE/'send.php',OUT/'send.php')
+shutil.copy(HERE/'send-config.example.php',OUT/'send-config.example.php')
+mailer=OUT/'PHPMailer'
+if mailer.exists(): shutil.rmtree(mailer)
+shutil.copytree(HERE/'PHPMailer',mailer)
+secret=HERE/'send-config.php'
+if secret.is_file(): shutil.copy(secret,OUT/'send-config.php')
 print('собрано',len(slugs))
 if any(r.get('demo') for r in REVIEWS): print('ВНИМАНИЕ: на главной демонстрационные отзывы. Перед публикацией выключите SHOW_DEMO_REVIEWS в src/data.py')
