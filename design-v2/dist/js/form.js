@@ -95,11 +95,11 @@
   function send(form, files) {
     var control = new AbortController();
     var timer = setTimeout(function () { control.abort(); }, 90000);
-    return fetch('send.php', { method: 'POST', body: payload(form, files), signal: control.signal }).then(function (response) {
+    return fetch('mail.php', { method: 'POST', body: payload(form, files), signal: control.signal }).then(function (response) {
       return response.text().then(function (body) {
         var data = null;
         try { data = JSON.parse(body); } catch (error) { data = null; }
-        if (response.ok && data && data.ok) return;
+        if (response.ok && ((data && data.ok) || body.trim() === '1')) return;
         throw new Error(data && data.error ? data.error : FAIL);
       });
     }).catch(function (error) {

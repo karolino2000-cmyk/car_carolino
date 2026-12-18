@@ -129,6 +129,7 @@ legacy=OUT/'PHPMailer'
 if legacy.exists(): shutil.rmtree(legacy)
 shutil.copy(HERE/'mail.php',OUT/'mail.php')
 shutil.copy(HERE/'lead-guard.php',OUT/'lead-guard.php')
+shutil.copy(HERE.parent/'cacert.pem',OUT/'cacert.pem')
 vendor_src=HERE.parent/'vendor'/'phpmailer'/'phpmailer'
 vendor_out=OUT/'vendor'/'phpmailer'/'phpmailer'
 if (OUT/'vendor').exists(): shutil.rmtree(OUT/'vendor')

@@ -12,9 +12,9 @@ const MAIL_TYPES = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' =>
 
 $CONFIG = [
     'to'          => 'karolino2000@gmail.com',
-    'from'        => 'noreply@carolino.by',
-    'from_name'   => 'Сайт ACG',
-    'subject'     => 'Новая заявка на оценку ремонта — ACG',
+    'from'        => 'Karolino3000@gmail.com',
+    'from_name'   => 'carolino.by',
+    'subject'     => 'Клиент хочет: ',
     'smtp'        => null,
     'max_files'   => 10,
     'max_file'    => 10 * 1024 * 1024,
@@ -169,7 +169,7 @@ function mail_photos(array $config)
         }
         $photos[] = [
             'path' => $bag['tmp_name'][$i],
-            'name' => mail_filename($original, MAIL_TYPES[$mime], count($photos) + 1),
+            'name' => 'damage-' . (count($photos) + 1) . '.' . MAIL_TYPES[$mime],
             'mime' => $mime,
         ];
     }
@@ -192,6 +192,48 @@ function mail_library()
     require_once $dir . '/Exception.php';
     require_once $dir . '/PHPMailer.php';
     require_once $dir . '/SMTP.php';
+}
+
+function mail_telegram(array $config, $text, array $photos)
+{
+    $telegram = isset($config['telegram']) && is_array($config['telegram']) ? $config['telegram'] : [];
+    $token = isset($telegram['token']) ? (string) $telegram['token'] : '';
+    $chat = isset($telegram['chat']) ? (string) $telegram['chat'] : '';
+    if ($token === '' || $chat === '' || !function_exists('curl_init')) {
+        return false;
+    }
+    $data = ['chat_id' => $chat];
+    if ($photos) {
+        $media = [];
+        foreach ($photos as $i => $photo) {
+            $part = 'photo' . $i;
+            $data[$part] = new CURLFile($photo['path'], $photo['mime'], $photo['name']);
+            $media[] = ['type' => 'photo', 'media' => 'attach://' . $part];
+        }
+        $media[0]['caption'] = function_exists('mb_substr') ? mb_substr($text, 0, 1000, 'UTF-8') : substr($text, 0, 1000);
+        $data['media'] = json_encode($media);
+        $url = 'https://api.telegram.org/bot' . $token . '/sendMediaGroup';
+    } else {
+        $data['text'] = $text;
+        $url = 'https://api.telegram.org/bot' . $token . '/sendMessage';
+    }
+    $ch = curl_init($url);
+    curl_setopt($ch, CURLOPT_POST, 1);
+    curl_setopt($ch, CURLOPT_POSTFIELDS, $data);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
+    curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
+    $ca = __DIR__ . '/cacert.pem';
+    if (is_file($ca)) {
+        curl_setopt($ch, CURLOPT_CAINFO, $ca);
+    }
+    curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 5);
+    curl_setopt($ch, CURLOPT_TIMEOUT, $photos ? 45 : 20);
+    $result = curl_exec($ch);
+    $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+    $decoded = json_decode((string) $result, true);
+    return $code === 200 && is_array($decoded) && !empty($decoded['ok']);
 }
 
 function mail_dry()
@@ -260,36 +302,29 @@ if ($ready && !extension_loaded('openssl') && !mail_dry()) {
 
 mail_library();
 
-$when = date('d.m.Y H:i');
-$rows = [['Телефон', $phone], ['Дата и время', $when]];
-if ($name !== '') {
-    $rows[] = ['Имя', $name];
+if ($place === '') {
+    $place = $photos || $message !== '' ? 'Оценка стоимости ремонта' : 'Обратный звонок';
 }
-if ($car !== '') {
-    $rows[] = ['Автомобиль', $car];
-}
-if ($insurance !== '') {
-    $rows[] = ['Страховая', $insurance];
-}
-if ($message !== '') {
-    $rows[] = ['Комментарий', $message];
-}
-if ($place !== '') {
-    $rows[] = ['Форма', $place];
-}
-$rows[] = ['Фото', $photos ? count($photos) . ' во вложении' : 'нет'];
-
-$html = '<h2 style="font-family:Arial,sans-serif">Новая заявка на оценку ремонта</h2><table cellpadding="6" style="font-family:Arial,sans-serif;font-size:15px;border-collapse:collapse">';
-$text = "Новая заявка на оценку ремонта — ACG\n\n";
+$rows = [
+    ['Форма', $place],
+    ['Имя', $name],
+    ['Телефон', $phone],
+    ['Марка', $car],
+    ['Страховая', $insurance],
+    ['Сообщение', $message],
+];
+$html = '<table>';
+$text = '';
 foreach ($rows as $item) {
-    $safe = htmlspecialchars($item[1], ENT_QUOTES, 'UTF-8');
-    if ($item[0] === 'Телефон') {
-        $safe = '<a href="tel:+' . preg_replace('/\D+/', '', $item[1]) . '"><b>' . $safe . '</b></a>';
+    if ($item[1] === '') {
+        continue;
     }
-    $html .= '<tr><td style="color:#666">' . $item[0] . '</td><td>' . $safe . '</td></tr>';
+    $safe = htmlspecialchars($item[1], ENT_QUOTES, 'UTF-8');
+    $html .= '<tr><th>' . $item[0] . '</th><td>' . nl2br($safe) . '</td></tr>';
     $text .= $item[0] . ': ' . $item[1] . "\n";
 }
 $html .= '</table>';
+$subject = 'Клиент хочет: ' . $place;
 
 $mail = new PHPMailer\PHPMailer\PHPMailer(true);
 try {
@@ -304,6 +339,15 @@ try {
         $mail->SMTPSecure = $secure === 'tls'
             ? PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS
             : PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_SMTPS;
+        $mail->Timeout = 20;
+        $ca = __DIR__ . '/cacert.pem';
+        if (is_file($ca)) {
+            $mail->SMTPOptions = ['ssl' => [
+                'cafile' => $ca,
+                'verify_peer' => true,
+                'verify_peer_name' => true,
+            ]];
+        }
     }
     $language = __DIR__ . '/vendor/phpmailer/phpmailer/language/';
     if (is_dir($language)) {
@@ -312,7 +356,7 @@ try {
     $mail->CharSet = PHPMailer\PHPMailer\PHPMailer::CHARSET_UTF8;
     $mail->setFrom($CONFIG['from'], $CONFIG['from_name']);
     $mail->addAddress($CONFIG['to']);
-    $mail->Subject = $CONFIG['subject'];
+    $mail->Subject = $subject;
     $mail->isHTML(true);
     $mail->Body = $html;
     $mail->AltBody = $text;
@@ -325,7 +369,10 @@ try {
     $mail->send();
 } catch (Exception $e) {
     error_log('mail.php: ' . $mail->ErrorInfo);
+    mail_telegram($CONFIG, $text, $photos);
     mail_fail(502, 'Письмо не отправилось. Попробуйте ещё раз через минуту или позвоните: +375 33 622-52-22.');
 }
+
+mail_telegram($CONFIG, $text, $photos);
 
 mail_reply(200, ['ok' => true]);

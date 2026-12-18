@@ -8,13 +8,14 @@
   Проверка SSL-сертификата SMTP не отключается.
 */
 return [
-    'to'   => 'karolino2000@gmail.com',
-    'from' => 'noreply@carolino.by',
-    'smtp' => [
-        'host'   => 'mail.carolino.by',
-        'port'   => 465,
-        'user'   => 'noreply@carolino.by',
+    'to'        => 'karolino2000@gmail.com',
+    'from'      => 'Karolino3000@gmail.com',
+    'from_name' => 'carolino.by',
+    'smtp'      => [
+        'host'   => 'smtp.gmail.com',
+        'port'   => 587,
+        'user'   => 'Karolino3000@gmail.com',
         'pass'   => '',
-        'secure' => 'ssl',
+        'secure' => 'tls',
     ],
 ];
