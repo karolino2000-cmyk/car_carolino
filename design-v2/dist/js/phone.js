@@ -1,27 +1,24 @@
 /*
-  Маска белорусского номера для полей с data-mask: +375 (29) 123-45-67.
-  Номер, набранный через 80, переводится в +375. Курсор остаётся после той же цифры.
+  Поле телефона: только цифры, код страны всегда +375.
+  Итог выглядит как +375 (29) 123-45-67. Буквы и другой код страны не вводятся.
+  Набор через 80 переводится в +375.
 */
 (function () {
   'use strict';
   var PREFIX = '375';
   var LENGTH = 12;
+  var LOCK = '+375 '.length;
 
   function digitsOf(value) {
-    var digits = value.replace(/\D/g, '');
-    if (!digits) return '';
-    if (digits.indexOf('80') === 0) return (PREFIX + digits.slice(2)).slice(0, LENGTH);
-    // В поле уже стоит +375, а номер вставили целиком: код страны пришёл дважды.
-    if (digits.indexOf(PREFIX + PREFIX) === 0 && digits.length > LENGTH) digits = digits.slice(3);
-    // В поле уже стоит +375, а человек набирает номер через 80: 37580… превращаем в 375…
-    if (digits.indexOf(PREFIX + '80') === 0) return (PREFIX + digits.slice(5)).slice(0, LENGTH);
-    if (digits.indexOf(PREFIX) === 0 || PREFIX.indexOf(digits) === 0) return digits.slice(0, LENGTH);
-    return (PREFIX + digits).slice(0, LENGTH);
+    var digits = String(value || '').replace(/\D/g, '');
+    if (digits.indexOf('80') === 0) digits = PREFIX + digits.slice(2);
+    if (digits.indexOf(PREFIX + PREFIX) === 0) digits = digits.slice(3);
+    if (digits.indexOf(PREFIX + '80') === 0) digits = PREFIX + digits.slice(5);
+    if (digits.indexOf(PREFIX) !== 0) digits = PREFIX + digits;
+    return digits.slice(0, LENGTH);
   }
 
-  // Разделитель добавляется только перед следующей цифрой, поэтому Backspace не застревает на скобке или дефисе.
   function format(digits) {
-    if (!digits) return '';
     var out = '+' + digits.slice(0, 3);
     if (digits.length > 3) out += ' (' + digits.slice(3, 5);
     if (digits.length > 5) out += ') ' + digits.slice(5, 8);
@@ -31,9 +28,9 @@
   }
 
   function caretAfter(value, count) {
-    if (!count) return 0;
+    if (!count) return LOCK;
     for (var i = 0, seen = 0; i < value.length; i++) {
-      if (/\d/.test(value[i]) && ++seen === count) return i + 1;
+      if (/\d/.test(value[i]) && ++seen === count) return Math.max(LOCK, i + 1);
     }
     return value.length;
   }
@@ -42,17 +39,36 @@
     var before = input.value.slice(0, input.selectionStart || 0).replace(/\D/g, '').length;
     var raw = input.value.replace(/\D/g, '');
     var digits = digitsOf(input.value);
-    var shift = digits.length - Math.min(raw.length, LENGTH);
+    var shift = digits.length - Math.min(Math.max(raw.length, PREFIX.length), LENGTH);
     input.value = format(digits);
     if (document.activeElement === input) {
-      var position = caretAfter(input.value, Math.max(0, before + shift));
+      var position = caretAfter(input.value, Math.max(PREFIX.length, before + shift));
       input.setSelectionRange(position, position);
     }
   }
 
-  document.querySelectorAll('input[data-mask]').forEach(function (input) {
+  document.querySelectorAll('form[data-lead] input[name=phone], input[data-mask]').forEach(function (input) {
+    input.setAttribute('inputmode', 'numeric');
+    input.setAttribute('autocomplete', 'tel');
+    input.setAttribute('maxlength', '19');
+    input.setAttribute('pattern', '\\+375 \\((15|16|17|21|22|23|24|25|29|33|44)\\) \\d{3}-\\d{2}-\\d{2}');
+    input.addEventListener('keydown', function (event) {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.key.length === 1 && !/\d/.test(event.key)) event.preventDefault();
+    });
+    input.addEventListener('beforeinput', function (event) {
+      if (event.data && /\D/.test(event.data)) event.preventDefault();
+    });
     input.addEventListener('input', function () { apply(input); input.removeAttribute('aria-invalid'); });
-    input.addEventListener('focus', function () { if (!input.value) input.value = '+375 ('; });
-    input.addEventListener('blur', function () { if (input.value.replace(/\D/g, '') === PREFIX) input.value = ''; });
+    input.addEventListener('focus', function () {
+      if (input.value.replace(/\D/g, '') === PREFIX || !input.value) input.value = '+375 ';
+      apply(input);
+    });
+    input.addEventListener('click', function () {
+      if ((input.selectionStart || 0) < LOCK) input.setSelectionRange(LOCK, LOCK);
+    });
+    input.addEventListener('blur', function () {
+      if (input.value.replace(/\D/g, '') === PREFIX) input.value = '';
+    });
   });
 })();

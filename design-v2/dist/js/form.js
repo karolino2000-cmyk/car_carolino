@@ -1,10 +1,7 @@
 /*
-  Формы заявки. Два способа отправки, выбор по атрибуту data-multi:
-  - обычная форма идёт в прежний mail.php: поля name, phone, message, car_brand,
-    pos-name, check_val, upload и ответ «1». mail.php принимает один файл,
-    поэтому несколько фото собираются в один JPEG;
-  - форма с data-multi идёт в send.php: каждое фото отдельным файлом photos[]
-    (уменьшено до 1920 px), ответ JSON {ok, error}.
+  Заявка уходит письмом на karolino2000@gmail.com: телефон, текст и фото.
+  Сервер сайта не нужен: браузер отправляет форму через FormSubmit.
+  Телефон принимается только как белорусский номер с кодом +375.
 */
 (function () {
   'use strict';
@@ -12,8 +9,10 @@
   var MAX_BYTES = 10 * 1024 * 1024;
   var MAX_MESSAGE = 1000;
   var TYPES = /^image\/(jpeg|png|webp)$/;
-  var MAX_SIDE = 1920;
-  var CALL = 'Попробуйте ещё раз или позвоните: +375 33 622-52-22.';
+  var MAX_SIDE = 1600;
+  var MAIL = 'karolino2000@gmail.com';
+  var ENDPOINT = 'https://formsubmit.co/ajax/' + MAIL;
+  var CODES = /^(15|16|17|21|22|23|24|25|29|33|44)$/;
   var track = window.ACG_TRACK || function () {};
 
   function loadImage(file) {
@@ -26,36 +25,6 @@
     });
   }
 
-  function toJpeg(canvas) {
-    return new Promise(function (resolve, reject) {
-      canvas.toBlob(function (blob) {
-        if (blob) resolve(new File([blob], 'foto-povrezhdeniy.jpg', { type: 'image/jpeg' }));
-        else reject(new Error('Не удалось подготовить фото. Отправьте заявку без них или позвоните нам.'));
-      }, 'image/jpeg', 0.85);
-    });
-  }
-
-  function buildSheet(images) {
-    var single = images.length === 1;
-    var columns = single ? 1 : 2;
-    var width = single ? 2000 : 1200;
-    var height = single ? Math.round(2000 * images[0].naturalHeight / images[0].naturalWidth) : 900;
-    var canvas = document.createElement('canvas');
-    canvas.width = width * columns;
-    canvas.height = height * Math.ceil(images.length / columns);
-    var context = canvas.getContext('2d');
-    context.fillStyle = '#fff';
-    context.fillRect(0, 0, canvas.width, canvas.height);
-    images.forEach(function (image, index) {
-      var scale = Math.min(width / image.naturalWidth, height / image.naturalHeight);
-      var w = image.naturalWidth * scale;
-      var h = image.naturalHeight * scale;
-      context.drawImage(image, (index % columns) * width + (width - w) / 2, Math.floor(index / columns) * height + (height - h) / 2, w, h);
-    });
-    return toJpeg(canvas);
-  }
-
-  // Уменьшает фото перед отправкой, чтобы шесть снимков с телефона уложились в лимит сервера.
   function shrink(file, index) {
     return loadImage(file).then(function (image) {
       var scale = Math.min(1, MAX_SIDE / Math.max(image.naturalWidth, image.naturalHeight));
@@ -68,91 +37,69 @@
         canvas.toBlob(function (blob) {
           if (blob) resolve(new File([blob], 'foto-' + (index + 1) + '.jpg', { type: 'image/jpeg' }));
           else reject(new Error('Не удалось подготовить фото «' + file.name + '». Уберите его и отправьте ещё раз.'));
-        }, 'image/jpeg', 0.85);
+        }, 'image/jpeg', 0.82);
       });
     });
   }
 
-  function preparePhotos(files) {
-    if (!files.length) return Promise.resolve(null);
-    if (files.length === 1 && files[0].size <= MAX_BYTES) return Promise.resolve(files[0]);
-    return Promise.all(files.map(loadImage)).then(buildSheet);
+  function phoneDigits(value) {
+    return String(value || '').replace(/\D/g, '');
   }
 
   function phoneIsValid(value) {
-    var digits = value.replace(/\D/g, '');
-    if (digits.indexOf('375') === 0) return /^375(15|16|17|21|22|23|24|25|29|33|44)\d{7}$/.test(digits);
-    return digits.length >= 10 && digits.length <= 15;
+    var digits = phoneDigits(value);
+    return digits.length === 12 && digits.indexOf('375') === 0 && CODES.test(digits.slice(3, 5));
   }
 
   function text(form) { return form.elements.message ? form.elements.message.value.trim() : ''; }
 
-  function buildMessage(form, count) {
-    var extra = [];
-    var insurance = form.elements.insurance;
-    if (insurance && insurance.value) extra.push('Страховой случай: ' + insurance.value + '.');
-    if (count > 1) extra.push('Фото: ' + count + ' шт. в одном файле.');
-    return [text(form) || (count ? '' : form.dataset.default || '')].concat(extra).filter(Boolean).join('\n').slice(0, MAX_MESSAGE);
+  function field(form, name) {
+    return form.elements[name] ? form.elements[name].value.trim() : '';
   }
 
-  function post(url, data) {
-    var abort = new AbortController();
-    var timer = setTimeout(function () { abort.abort(); }, 90000);
-    return fetch(url, { method: 'POST', body: data, signal: abort.signal, headers: { 'X-Requested-With': 'XMLHttpRequest' } })
-      .catch(function () { throw new Error('Нет связи с сервером. Проверьте интернет или позвоните: +375 33 622-52-22.'); })
-      .finally(function () { clearTimeout(timer); });
+  function parseJson(value) {
+    try { return JSON.parse(value); } catch (error) { return null; }
   }
 
-  // send.php: телефон, страница, время заполнения и каждое фото отдельным файлом.
-  function sendMulti(form, files, started) {
+  function sendError(message) {
+    if (/activat/i.test(message || '')) {
+      return 'Чтобы письма начали приходить, откройте письмо на ' + MAIL + ' и нажмите Activate Form. Затем отправьте заявку ещё раз.';
+    }
+    return message || 'Письмо не отправилось. Попробуйте ещё раз или позвоните: +375 33 622-52-22.';
+  }
+
+  function send(form, files) {
     return Promise.all(files.map(shrink)).then(function (photos) {
+      var total = photos.reduce(function (sum, photo) { return sum + photo.size; }, 0);
+      if (total > MAX_BYTES) throw new Error('Фото слишком большие. Уберите часть и отправьте ещё раз.');
+      var phone = field(form, 'phone');
+      var message = [text(form) || form.dataset.default || 'Нужна оценка ремонта.'];
+      if (field(form, 'name')) message.push('Имя: ' + field(form, 'name'));
+      if (field(form, 'car_brand')) message.push('Марка и модель: ' + field(form, 'car_brand'));
+      if (field(form, 'insurance')) message.push('Страховой случай: ' + field(form, 'insurance'));
+      if (field(form, 'pos-name')) message.push('Форма: ' + field(form, 'pos-name'));
+      message.push('Страница: ' + location.href);
       var data = new FormData();
-      ['phone', 'pos-name', 'check_val'].forEach(function (name) {
-        if (form.elements[name]) data.append(name, form.elements[name].value.trim());
-      });
-      data.append('message', buildMessage(form, 0));
+      data.append('_subject', 'Заявка с сайта ACG: ' + phone);
+      data.append('_template', 'table');
+      data.append('_captcha', 'false');
+      data.append('phone', phone);
+      data.append('message', message.join('\n').slice(0, MAX_MESSAGE + 400));
       data.append('page', location.href);
-      data.append('elapsed', String(Date.now() - started));
-      photos.forEach(function (photo) { data.append('photos[]', photo, photo.name); });
-      return post(form.getAttribute('action'), data);
-    }).then(function (response) {
-      return response.json().catch(function () { return {}; }).then(function (body) {
-        if (response.ok && body.ok) return;
-        throw new Error(body.error || 'Заявка не отправлена. ' + CALL);
-      });
-    });
-  }
-
-  // Прежний mail.php: одно фото или все фото, собранные в один JPEG.
-  function sendLegacy(form, files) {
-    return preparePhotos(files).then(function (photo) {
-      if (photo && photo.size > MAX_BYTES) throw new Error('Фото слишком большие. Уберите часть и отправьте ещё раз.');
-      return send(form, photo, files.length);
-    });
-  }
-
-  function send(form, photo, count) {
-    var data = new FormData();
-    ['name', 'phone', 'car_brand', 'pos-name', 'check_val'].forEach(function (name) {
-      if (form.elements[name]) data.append(name, form.elements[name].value.trim());
-    });
-    data.append('message', buildMessage(form, count));
-    if (photo) data.append('upload', photo, photo.name);
-    var abort = new AbortController();
-    var timer = setTimeout(function () { abort.abort(); }, 90000);
-    return fetch('mail.php', { method: 'POST', body: data, signal: abort.signal, headers: { 'X-Requested-With': 'XMLHttpRequest' } })
-      .then(function (response) {
-        return response.text().then(function (text) {
-          if (response.ok && text.trim() === '1') return;
-          var explained = [422, 429, 502, 503].indexOf(response.status) !== -1 && text && text.length < 300;
-          throw new Error(explained ? text : 'Заявка не отправлена. Попробуйте ещё раз или позвоните: +375 33 622-52-22.');
+      photos.forEach(function (photo) { data.append('attachment', photo, photo.name); });
+      var abort = new AbortController();
+      var timer = setTimeout(function () { abort.abort(); }, 180000);
+      return fetch(ENDPOINT, { method: 'POST', body: data, signal: abort.signal, headers: { Accept: 'application/json' } })
+        .catch(function () { throw new Error('Нет связи. Проверьте интернет или позвоните: +375 33 622-52-22.'); })
+        .finally(function () { clearTimeout(timer); })
+        .then(function (response) {
+          return response.text().then(function (body) {
+            var json = parseJson(body) || {};
+            if (response.ok && (json.success === true || json.success === 'true')) return;
+            throw new Error(sendError(json.message));
+          });
         });
-      })
-      .catch(function (error) {
-        if (error.name === 'AbortError' || error instanceof TypeError) throw new Error('Нет связи с сервером. Проверьте интернет или позвоните: +375 33 622-52-22.');
-        throw error;
-      })
-      .finally(function () { clearTimeout(timer); });
+    });
   }
 
   function setup(form) {
@@ -161,12 +108,13 @@
     var list = form.querySelector('.thumbs');
     var status = form.querySelector('.form__status');
     var button = form.querySelector('[type=submit]');
+    var phone = form.elements.phone;
     var files = [];
-    var started = Date.now();
     var busy = false;
-    var deliver = form.hasAttribute('data-multi') ? sendMulti : sendLegacy;
     var buttonText = button.querySelector('.btn__text') || button;
     var idleText = buttonText.textContent;
+    phone.setAttribute('data-mask', '');
+    phone.setAttribute('inputmode', 'numeric');
 
     function setBusy(on) {
       busy = on;
@@ -218,26 +166,26 @@
     form.addEventListener('submit', function (event) {
       event.preventDefault();
       if (busy || form.elements.check_val.value) return;
-      if (!phoneIsValid(form.elements.phone.value)) {
-        say('Введите телефон с кодом, например +375 29 123-45-67.', 'error');
-        form.elements.phone.setAttribute('aria-invalid', 'true');
-        form.elements.phone.focus();
+      if (!phoneIsValid(phone.value)) {
+        say('Введите номер цифрами: код +375 и 9 цифр, например +375 (29) 123-45-67.', 'error');
+        phone.setAttribute('aria-invalid', 'true');
+        phone.focus();
         return;
       }
-      form.elements.phone.removeAttribute('aria-invalid');
+      phone.removeAttribute('aria-invalid');
       if (!files.length && !text(form) && !form.dataset.default) {
         say('Опишите повреждения или приложите фото.', 'error');
         form.elements.message.focus();
         return;
       }
       setBusy(true);
-      say(files.length ? 'Отправляем заявку и фото…' : 'Отправляем заявку…');
-      deliver(form, files, started)
+      say(files.length ? 'Отправляем письмо с текстом и фото на ' + MAIL + '…' : 'Отправляем письмо на ' + MAIL + '…');
+      send(form, files)
         .then(function () {
           form.reset();
           files = [];
           draw();
-          say('Заявка отправлена. Мы перезвоним по указанному номеру в рабочее время.', 'ok');
+          say('Заявка отправлена на ' + MAIL + '. Мы перезвоним по указанному номеру.', 'ok');
           track('generate_lead');
         })
         .catch(function (error) { say(error.message, 'error'); })

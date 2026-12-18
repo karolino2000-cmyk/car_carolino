@@ -30,13 +30,13 @@ def form(pos,insurance=True):
     ins='''<label class="field form__half">Страховой случай
 <select name="insurance"><option value="">Не выбрано</option><option>автогражданка</option><option>КАСКО</option><option>нет, за свой счёт</option><option>нужна консультация</option></select></label>''' if insurance else ''
     half=' form__half' if insurance else ''
-    return f'''<form class="form" data-lead method="post" action="mail.php" enctype="multipart/form-data" novalidate>
+    return f'''<form class="form" data-lead method="post" action="https://formsubmit.co/ajax/karolino2000@gmail.com" enctype="multipart/form-data" novalidate>
 <input class="form__trap" type="text" name="check_val" tabindex="-1" autocomplete="off" aria-hidden="true">
 <input type="hidden" name="pos-name" value="{pos}">
 <div><label class="drop"><input type="file" accept="image/jpeg,image/png,image/webp" multiple><strong>Добавить фото повреждений</strong>До 6 фото: машина целиком, повреждения вблизи, акт осмотра</label></div>
 <ul class="thumbs"></ul>
 <label class="field form__half">Имя<input type="text" name="name" autocomplete="name" maxlength="80"></label>
-<label class="field form__half">Телефон<input type="tel" name="phone" autocomplete="tel" inputmode="tel" placeholder="+375" required></label>
+<label class="field form__half">Телефон<input type="tel" name="phone" autocomplete="tel" inputmode="numeric" placeholder="+375 (__) ___-__-__" data-mask required></label>
 <label class="field{half}">Марка и модель<input type="text" name="car_brand" maxlength="80"></label>
 {ins}
 <label class="field">Что случилось с машиной<textarea name="message" maxlength="850"></textarea></label>
