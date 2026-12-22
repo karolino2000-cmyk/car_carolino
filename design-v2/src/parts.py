@@ -67,8 +67,8 @@ def header(current):
     return f'''<a class="skip" href="#main">К содержанию</a>
 {infobar()}
 <header class="top"><div class="wrap top__row"><a class="top__logo" href="./" aria-label="ACG, на главную"><img src="img/logo-acg.png" width="110" height="51" alt="ACG"></a>
-<nav class="top__nav" id="menu" aria-label="Главное меню">{links}</nav><a class="top__phone" href="tel:{TEL}">{PHONE}</a>
-<button class="top__menu" type="button" aria-label="Меню" aria-expanded="false" aria-controls="menu"><svg width="28" height="20" viewBox="0 0 28 20" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M0 2h28M0 10h28M0 18h28"/></svg></button></div></header>'''
+<nav class="top__nav" id="menu" aria-label="Главное меню">{links}<p class="top__place"><a href="{YMAP}" target="_blank" rel="noopener">{PIN}<span>Гродненский район, д. Каролино, 60а<br>2 км от Гродно</span></a></p></nav><a class="top__phone" href="tel:{TEL}">{PHONE}</a>
+<button class="top__menu" type="button" aria-label="Меню" aria-expanded="false" aria-controls="menu"><svg class="top__menu-open" width="28" height="20" viewBox="0 0 28 20" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M0 2h28M0 10h28M0 18h28"/></svg><svg class="top__menu-close" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l16 16M22 6 6 22"/></svg></button></div></header>'''
 def footer():
     col=lambda t,ls:f'<div><p class="foot__title">{t}</p><ul>'+''.join(f'<li><a href="{u}">{n}</a></li>' for u,n in ls)+'</ul></div>'
     return f'''<footer class="foot"><div class="wrap foot__grid"><div><a class="foot__logo" href="./" aria-label="ACG, на главную"><img src="img/logo-acg.png" width="110" height="51" alt="ACG"></a><p style="margin-top:16px">Ремонт автомобилей после ДТП.<br>ООО «АЦГ», УНП 590720306</p></div>
