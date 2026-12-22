@@ -4,10 +4,22 @@ OUT=pathlib.Path(__file__).resolve().parent.parent/'dist'; bad=0; seen={}
 def err(*a):
     global bad; bad+=1; print('ERR',*a)
 plain=lambda t:html.unescape(re.sub('<[^>]+>','',t))
-pages={p.name:p.read_text() for p in OUT.glob('*.html')}
+VERIFY={'google6b970e7789a6ff8e.html','yandex_f0b99accf344ae1a.html'}
+pages={p.name:p.read_text() for p in OUT.glob('*.html') if p.name not in VERIFY}
+def types_of(node):
+    t=node.get('@type'); return t if isinstance(t,list) else [t] if t else []
+def walk(obj):
+    if isinstance(obj,dict):
+        yield obj
+        for v in obj.values(): yield from walk(v)
+    elif isinstance(obj,list):
+        for v in obj: yield from walk(v)
+NEED={'Organization','AutoRepair','LocalBusiness','PostalAddress','GeoCoordinates','OpeningHoursSpecification','ContactPoint','WebSite','WebPage','OfferCatalog','Offer','Service'}
 OLD={'index','kuzovnoy-remont','vosstanovlenie-geometrii-kuzova','pokraska-avtomobilya','remont-bamperov','polirovka-avtomobilya','zamena-lobovogo-stekla'}
 for o in OLD:
     if o+'.html' not in pages: err('нет прежнего адреса',o)
+for verify in VERIFY:
+    if not (OUT/verify).exists(): err('нет файла подтверждения',verify)
 ids={n:re.findall(r'\sid="([^"]+)"',s) for n,s in pages.items()}; linked=set()
 for n,s in sorted(pages.items()):
     t=re.search('<title>(.*?)</title>',s)[1]; d=re.search('name="description" content="(.*?)"',s)[1]
@@ -17,7 +29,25 @@ for n,s in sorted(pages.items()):
     if s.count('<h1')!=1: err(n,'H1')
     url='https://carolino.by/'+('' if n=='index.html' else n)
     if f'canonical" href="{url}"' not in s or f'og:url" content="{url}"' not in s: err(n,'canonical')
+    if 'twitter:title' not in s or 'twitter:description' not in s or 'twitter:image' not in s: err(n,'twitter')
+    if n=='404.html' and 'noindex' not in s: err(n,'404 должна быть noindex')
     g=json.loads(re.search(r'ld\+json">(.*?)</script>',s,re.S)[1])['@graph']
+    found=set(); schema_ids=[]
+    for node in walk(g):
+        found.update(types_of(node))
+        if '@id' in node and set(node)=={'@id'}: continue
+        if '@id' in node: schema_ids.append(node['@id'])
+        if 'AggregateRating' in types_of(node) or 'Review' in types_of(node): err(n,'запрещённый рейтинг или отзыв в разметке')
+    if len(schema_ids)!=len(set(schema_ids)): err(n,'дубль @id',sorted({i for i in schema_ids if schema_ids.count(i)>1}))
+    missing=NEED-found
+    if missing: err(n,'нет типов',sorted(missing))
+    if n!='index.html' and n!='404.html' and 'BreadcrumbList' not in found: err(n,'нет BreadcrumbList')
+    if n=='primery-rabot.html' and 'CollectionPage' not in found: err(n,'нет CollectionPage')
+    if n=='index.html' and not {'Ремонт и восстановление автомобилей после ДТП в Гродно','Ремонт автомобилей после ДТП по страховке в Гродно'}<={x.get('name') for x in g if 'Service' in types_of(x)}: err(n,'нет двух главных услуг')
+    if n=='remont-po-strahovke.html' and 'Service' not in found: err(n,'нет Service')
+    if n=='chto-delat-posle-dtp.html' and 'BlogPosting' not in found: err(n,'нет BlogPosting')
+    if n.startswith('rabota-') and not {'Article','ImageObject'}<=found: err(n,'нет Article или ImageObject')
+    if n=='kuzovnoy-remont.html' and 'UnitPriceSpecification' not in found: err(n,'нет UnitPriceSpecification')
     ld=[(q['name'],q['acceptedAnswer']['text']) for f in g if f['@type']=='FAQPage' for q in f['mainEntity']]
     vis=[(a,plain(b)) for a,b in re.findall(r'<summary>(.*?)</summary><p>(.*?)</p>',s,re.S)]
     if ld!=vis: err(n,'FAQ')
@@ -38,5 +68,17 @@ for n,s in sorted(pages.items()):
     if any(b-a>1 for a,b in zip(lv,lv[1:])): err(n,'пропуск уровня заголовка',lv)
     if not {'G-0EE5H21BQ1','109160425'}<=set(re.findall(r'G-0EE5H21BQ1|109160425',s)): err(n,'счётчики')
     print(f'{n:40} T{len(t)} D{len(d)} слов {len(plain(re.sub(r"<script.*?</script>","",s[s.find("<main"):s.find("</main")],flags=re.S)).split())}')
-for n in set(pages)-linked: err('нет входящих ссылок',n)
+for n in set(pages)-linked-{'404.html','index.html'}: err('нет входящих ссылок',n)
+for need in ('robots.txt','sitemap.xml','llms.txt','.htaccess','404.html',*VERIFY):
+    if not (OUT/need).exists(): err('нет файла',need)
+robots=(OUT/'robots.txt').read_text(); sitemap=(OUT/'sitemap.xml').read_text(); ht=(OUT/'.htaccess').read_text(); llms=(OUT/'llms.txt').read_text()
+if '404.html' in sitemap: err('404 в sitemap')
+if sitemap.count('<loc>')!=13: err('в sitemap должно быть 13 адресов',sitemap.count('<loc>'))
+for bot in ('GPTBot','Google-Extended','CCBot','ClaudeBot'):
+    if f'User-agent: {bot}' not in robots: err('robots не отделяет',bot)
+for bot in ('Googlebot','OAI-SearchBot','PerplexityBot','YandexBot','Bingbot','YandexAdditionalBot'):
+    if f'User-agent: {bot}' in robots: err('отдельная группа может отключить общие правила',bot)
+if 'Disallow: /mail.php' not in robots or 'Sitemap: https://carolino.by/sitemap.xml' not in robots: err('robots без служебных запретов или sitemap')
+if 'ErrorDocument 404 /404.html' not in ht or 'carolino.by' not in ht: err('htaccess')
+if 'Ремонт авто по страховке' not in llms or 'Каролино' not in llms: err('llms.txt')
 print('ошибок:',bad); sys.exit(bool(bad))

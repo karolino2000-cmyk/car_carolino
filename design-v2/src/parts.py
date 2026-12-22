@@ -43,9 +43,9 @@ def form(pos,insurance=True):
 <button class="btn btn--yellow" type="submit"><span class="btn__spin" aria-hidden="true"></span><span class="btn__text">Отправить на оценку</span></button>
 <p class="form__status" role="status" aria-live="polite"></p>
 </form>'''
-def quote(pos,h='Оценим ремонт по фото',p='Пришлите фото повреждений. Посмотрим, перезвоним и назовём предварительную стоимость.'):
+def quote(pos,h='Как оценить ремонт после ДТП по фото?',p='Пришлите фото повреждений. Посмотрим, перезвоним и назовём предварительную стоимость.'):
     return f'''<section class="block" id="ocenka"><div class="wrap"><div class="quote"><div class="quote__main"><h2>{h}</h2><p class="quote__lead">{p}</p>{form(pos)}</div>
-<div class="quote__side">{img('kuzov','','quote__photo','(max-width:760px) 100vw, 40vw')}<div class="quote__card"><p>Если ремонт по страховке, приложите акт осмотра: сверим его с повреждениями и подскажем порядок действий.</p>
+<div class="quote__side">{img('kuzov',PHOTO_ALT['kuzov'],'quote__photo','(max-width:760px) 100vw, 40vw')}<div class="quote__card"><p>Если ремонт по страховке, приложите акт осмотра: сверим его с повреждениями и подскажем порядок действий.</p>
 <p>Или позвоните: <a class="nowrap" href="tel:{TEL}"><strong>{PHONE}</strong></a></p><div class="actions" data-messengers data-class="btn btn--light" hidden></div></div></div></div></div></section>'''
 
 ARROW='<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 14 14 4M6 4h8v8"/></svg>'
@@ -77,7 +77,7 @@ def footer():
 <div><p class="foot__title">Контакты</p><ul><li><a href="tel:{TEL}">{PHONE}</a></li><li><a href="mailto:{MAIL}">{MAIL}</a></li><li>Гродненский район, д. Каролино, 60а</li><li>Пн–Пт 9:00–19:00<br>Сб 9:00–14:00</li></ul></div></div></footer>
 <nav class="bar" aria-label="Быстрая связь"><a href="tel:{TEL}">Позвонить</a><a class="bar__main" href="#ocenka">Оценить по фото</a><span data-messengers="1" data-place="before" hidden></span><a href="remont-po-strahovke.html">По страховке</a></nav>'''
 def cards(slugs):
-    return '<ul class="cards">'+''.join(f'<li><a class="card" href="{s}.html"><span class="card__img"><img src="{PAGES[s][2]}" width="640" height="400" alt="" loading="lazy"></span><span class="card__text"><strong>{PAGES[s][0]}</strong><span>{PAGES[s][1]}</span></span><span class="card__go">{ARROW}</span></a></li>' for s in slugs)+'</ul>'
+    return '<ul class="cards">'+''.join(f'<li><a class="card" href="{s}.html"><span class="card__img"><img src="{PAGES[s][2]}" width="640" height="400" alt="{PAGES[s][0]}" loading="lazy"></span><span class="card__text"><strong>{PAGES[s][0]}</strong><span>{PAGES[s][1]}</span></span><span class="card__go">{ARROW}</span></a></li>' for s in slugs)+'</ul>'
 def crumbs(trail): return '<nav aria-label="Путь"><ol class="crumbs">'+''.join(f'<li><a href="{"./" if u=="/" else u}">{t}</a></li>' for u,t in trail[:-1])+f'<li aria-current="page">{trail[-1][1]}</li></ol></nav>'
 def page_hero(h1,lead,trail,photo=None):
     pic=img(photo,PHOTO_ALT[photo],'page-hero__photo',lazy=False) if photo else ''
