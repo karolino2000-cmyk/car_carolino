@@ -2,10 +2,12 @@
 from html import escape as esc
 from data import *
 from parts import *
-hy,to,au=WORKS
-CROSS='<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="none" stroke="#8d9296" stroke-width="2"/><path d="m9 9 8 8m0-8-8 8" stroke="#8d9296" stroke-width="2"/></svg>'
+hy, to, au = WORKS
+CROSS = '<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="none" stroke="#8d9296" stroke-width="2"/><path d="m9 9 8 8m0-8-8 8" stroke="#8d9296" stroke-width="2"/></svg>'
 
-CAMERA='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h2.3l1.4-2h7.6l1.4 2h2.3A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5Z"/><circle cx="12" cy="13" r="3.5"/></svg>'
+CAMERA = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h2.3l1.4-2h7.6l1.4 2h2.3A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5Z"/><circle cx="12" cy="13" r="3.5"/></svg>'
+
+
 def quick():
     """Форма первого экрана: телефон только цифрами с кодом +375, письмо уходит на почту."""
     return f'''<form class="quick" data-lead data-multi data-default="Нужна оценка ремонта после ДТП. Перезвоните мне." method="post" action="mail.php" enctype="multipart/form-data" novalidate>
@@ -17,15 +19,21 @@ def quick():
 <button class="btn" type="submit"><span class="btn__spin" aria-hidden="true"></span><span class="btn__text">Узнать стоимость ремонта</span></button></div>
 <p class="form__status" id="quick-status" role="status" aria-live="polite"></p></form>'''
 
+
 # зона, вкладка, заголовок, текст, пункты, ссылка, текст заявки
-DAMAGE=[
- ('front','Перед','Что ремонтируют после удара в переднюю часть?','Снаружи видны бампер, капот и фары. Под ними могли пострадать лонжероны, радиаторы и контур кондиционера.',['Дефектовка со снятием повреждённых деталей','Проверка геометрии кузова','Ремонт или замена деталей, покраска'],(hy['slug']+'.html','Как мы восстановили Hyundai'),'Повреждена передняя часть.'),
- ('glass','Стекло','Что делать при трещине или сколе на лобовом стекле?','Подбираем стекло под модель: с датчиками, обогревом и креплением зеркала. После вклейки проверяем герметичность.',['Демонтаж старого стекла','Подготовка проёма и вклейка','Проверка посадки и герметичности'],('zamena-lobovogo-stekla.html','Замена лобового стекла'),'Повреждено лобовое стекло.'),
- ('side','Бок','Как ремонтируют удар в дверь, крыло или порог?','Если двери закрываются с усилием или зазоры стали разными, мог сместиться проём. Это проверяют замером контрольных точек.',['Рихтовка или замена двери, крыла, порога','Восстановление проёма, если он смещён','Покраска с подбором оттенка'],('kuzovnoy-remont.html','Кузовной ремонт'),'Повреждена боковая часть.'),
- ('rear','Зад','Что проверяют после удара сзади?','За бампером и крышкой багажника могут скрываться деформация кузова и смещённые крепления.',['Восстановление геометрии кузова','Замена повреждённых деталей','Покраска задней части'],(to['slug']+'.html','Как мы восстановили Toyota'),'Повреждена задняя часть.'),
- ('paint','Краска','Когда нужна полировка, а когда покраска детали?','Мелкие риски убирает полировка. Если царапина дошла до грунта, нужна локальная покраска или покраска детали.',['Оценка состояния лака','Полировка или локальная покраска','Подбор цвета под фактический оттенок'],('pokraska-avtomobilya.html','Покраска автомобиля'),'Царапины или повреждения краски.'),
+DAMAGE = [
+    ('front', 'Перед', 'Что ремонтируют после удара в переднюю часть?', 'Снаружи видны бампер, капот и фары. Под ними могли пострадать лонжероны, радиаторы и контур кондиционера.', [
+     'Дефектовка со снятием повреждённых деталей', 'Проверка геометрии кузова', 'Ремонт или замена деталей, покраска'], (hy['slug']+'.html', 'Как мы восстановили Hyundai'), 'Повреждена передняя часть.'),
+    ('glass', 'Стекло', 'Что делать при трещине или сколе на лобовом стекле?', 'Подбираем стекло под модель: с датчиками, обогревом и креплением зеркала. После вклейки проверяем герметичность.',
+        ['Демонтаж старого стекла', 'Подготовка проёма и вклейка', 'Проверка посадки и герметичности'], ('zamena-lobovogo-stekla.html', 'Замена лобового стекла'), 'Повреждено лобовое стекло.'),
+    ('side', 'Бок', 'Как ремонтируют удар в дверь, крыло или порог?', 'Если двери закрываются с усилием или зазоры стали разными, мог сместиться проём. Это проверяют замером контрольных точек.', [
+        'Рихтовка или замена двери, крыла, порога', 'Восстановление проёма, если он смещён', 'Покраска с подбором оттенка'], ('kuzovnoy-remont.html', 'Кузовной ремонт'), 'Повреждена боковая часть.'),
+    ('rear', 'Зад', 'Что проверяют после удара сзади?', 'За бампером и крышкой багажника могут скрываться деформация кузова и смещённые крепления.', [
+        'Восстановление геометрии кузова', 'Замена повреждённых деталей', 'Покраска задней части'], (to['slug']+'.html', 'Как мы восстановили Toyota'), 'Повреждена задняя часть.'),
+    ('paint', 'Краска', 'Когда нужна полировка, а когда покраска детали?', 'Мелкие риски убирает полировка. Если царапина дошла до грунта, нужна локальная покраска или покраска детали.', [
+        'Оценка состояния лака', 'Полировка или локальная покраска', 'Подбор цвета под фактический оттенок'], ('pokraska-avtomobilya.html', 'Покраска автомобиля'), 'Царапины или повреждения краски.'),
 ]
-CAR='''<svg viewBox="0 0 260 520" role="img" aria-label="Схема автомобиля, вид сверху. Выберите повреждённую часть">
+CAR = '''<svg viewBox="0 0 260 520" role="img" aria-label="Схема автомобиля, вид сверху. Выберите повреждённую часть">
 <g fill="#0d0d0d"><rect x="20" y="92" width="26" height="72" rx="10"/><rect x="214" y="92" width="26" height="72" rx="10"/><rect x="20" y="364" width="26" height="72" rx="10"/><rect x="214" y="364" width="26" height="72" rx="10"/></g>
 <path class="zone" data-zone="front" d="M34 150C30 80 44 34 78 22c32-11 72-11 104 0 34 12 48 58 44 128-58-20-134-20-192 0Z"/>
 <path class="zone" data-zone="glass" d="M42 160c54-19 122-19 176 0l-20 56c-42-11-94-11-136 0Z"/>
@@ -35,120 +43,152 @@ CAR='''<svg viewBox="0 0 260 520" role="img" aria-label="Схема автомо
 <g fill="none" stroke="#85898d" stroke-width="2" pointer-events="none"><path d="M66 128c8-40 18-66 30-78M194 128c-8-40-18-66-30-78M60 420c44 12 96 12 140 0"/></g>
 <g fill="#eceeef" pointer-events="none"><path d="M48 58c8-14 18-22 30-27l2 14c-12 4-20 10-28 22ZM212 58c-8-14-18-22-30-27l-2 14c12 4 20 10 28 22Z"/></g>
 <g fill="#d5121e" pointer-events="none"><path d="M42 464c5 14 14 24 28 29l3-12c-11-4-18-12-22-22ZM218 464c-5 14-14 24-28 29l-3-12c11-4 18-12 22-22Z"/></g></svg>'''
+
+
 def damage():
-    tabs=''.join(f'<button type="button" role="tab" id="t-{z}" aria-controls="p-{z}" aria-selected="{"true" if i==0 else "false"}" data-tab="{z}">{t}</button>' for i,(z,t,*_) in enumerate(DAMAGE))
-    panels=''.join(f'<div class="panel" role="tabpanel" id="p-{z}" aria-labelledby="t-{z}"><h3>{h}</h3><p>{p}</p><ul>{"".join(f"<li>{x}</li>" for x in li)}</ul><div class="actions"><a class="btn" href="#ocenka" data-fill="{fill}">Оценить по фото</a><a class="btn btn--line" href="{u[0]}">{u[1]}</a></div></div>' for z,t,h,p,li,u,fill in DAMAGE)
+    tabs = ''.join(
+        f'<button type="button" role="tab" id="t-{z}" aria-controls="p-{z}" aria-selected="{"true" if i == 0 else "false"}" data-tab="{z}">{t}</button>' for i, (z, t, *_) in enumerate(DAMAGE))
+    panels = ''.join(f'<div class="panel" role="tabpanel" id="p-{z}" aria-labelledby="t-{z}"><h3>{h}</h3><p>{p}</p><ul>{"".join(f"<li>{x}</li>" for x in li)}</ul><div class="actions"><a class="btn" href="#ocenka" data-fill="{
+                     fill}">Оценить по фото</a><a class="btn btn--line" href="{u[0]}">{u[1]}</a></div></div>' for z, t, h, p, li, u, fill in DAMAGE)
     return f'<div class="damage" data-tabs><div class="damage__car">{CAR}</div><div class="damage__body"><div class="tabs" role="tablist" aria-label="Что повреждено">{tabs}</div>{panels}</div></div>'
 
+
 def works():
-    tabs=''.join(f'<button type="button" role="tab" id="t-{w["id"]}" aria-controls="p-{w["id"]}" aria-selected="{"true" if i==0 else "false"}" data-tab="{w["id"]}">{w["brand"]}</button>' for i,w in enumerate((to,au,hy)))
-    rows=''.join(f'<article class="stage" role="tabpanel" id="p-{w["id"]}" aria-labelledby="t-{w["id"]}">{compare(w)}<div><p class="days">{w["days"]}</p><h3>{w["h"]}</h3><dl class="spec"><div><dt>Повреждения</dt><dd>{w["dmg"]}</dd></div><div><dt>Что сделали</dt><dd>{w["work"]}</dd></div></dl><div class="actions"><a class="btn" href="#ocenka" data-fill="Похожие повреждения, как у {w["brand"]} в примерах.">Хочу так же</a><a class="btn btn--line" href="{w["slug"]}.html">Подробнее</a></div></div></article>' for w in (to,au,hy))
+    tabs = ''.join(
+        f'<button type="button" role="tab" id="t-{w["id"]}" aria-controls="p-{w["id"]}" aria-selected="{"true" if i == 0 else "false"}" data-tab="{w["id"]}">{w["brand"]}</button>' for i, w in enumerate((to, au, hy)))
+    rows = ''.join(f'<article class="stage" role="tabpanel" id="p-{w["id"]}" aria-labelledby="t-{w["id"]}">{compare(w)}<div><p class="days">{w["days"]}</p><h3>{w["h"]}</h3><dl class="spec"><div><dt>Повреждения</dt><dd>{w["dmg"]}</dd></div><div><dt>Что сделали</dt><dd>{w["work"]}</dd></div></dl><div class="actions"><a class="btn" href="#ocenka" data-fill="Похожие повреждения, как у {w["brand"]} в примерах.">Хочу так же</a><a class="btn btn--line" href="{w["slug"]}.html">Подробнее</a></div></div></article>' for w in (to, au, hy))
     return f'<div data-tabs><div class="tabs" role="tablist" aria-label="Примеры работ">{tabs}</div>{rows}</div>'
 
-ROAD=[('Оформление ДТП','Справка ГАИ или извещение о ДТП',0),('Заявление в страховую','Подаёте документы в свою компанию',0),('Осмотр и акт','Эксперт страховой осматривает автомобиль',0),('Приём автомобиля','Дефектовка, при необходимости дополнительный осмотр',1),('Ремонт','Кузовные работы, геометрия, покраска',1),('Оплата и выдача','Вы забираете автомобиль и документы о ремонте',1),('Документы в страховую','Передаёте их для расчёта выплаты',0),('Готово','Автомобиль восстановлен',0)]
+
+ROAD = [('Оформление ДТП', 'Справка ГАИ или извещение о ДТП', 0), ('Заявление в страховую', 'Подаёте документы в свою компанию', 0), ('Осмотр и акт', 'Эксперт страховой осматривает автомобиль', 0), ('Приём автомобиля', 'Дефектовка, при необходимости дополнительный осмотр',
+                                                                                                                                                                                                       1), ('Ремонт', 'Кузовные работы, геометрия, покраска', 1), ('Оплата и выдача', 'Вы забираете автомобиль и документы о ремонте', 1), ('Документы в страховую', 'Передаёте их для расчёта выплаты', 0), ('Готово', 'Автомобиль восстановлен', 0)]
+
+
 def road():
-    li=''.join(f'<li{" class=is-acg" if a else ""}><strong>{t}</strong>{d}</li>' for t,d,a in ROAD)
+    li = ''.join(
+        f'<li{" class=is-acg" if a else ""}><strong>{t}</strong>{d}</li>' for t, d, a in ROAD)
     return f'''<div class="road"><div class="road__head"><h2>Как проходит страховой случай после ДТП?</h2><div><p>В большинстве случаев по автогражданке укладываемся в сумму, которую выплачивает страховая. Со страховыми работаем по договорам, скрытые повреждения фиксируем до начала ремонта. Порядок, документы и отличие КАСКО от автогражданки собраны на странице <a href="remont-po-strahovke.html">ремонта авто по страховке</a>.</p></div></div>
 <ol class="road__list">{li}</ol><p class="road__key">Белым отмечено то, что делаем мы</p>
 <div class="actions" style="margin-top:28px"><a class="btn" href="#ocenka" data-insurance="нужна консультация">Спросить о своём случае</a><a class="btn btn--line" href="remont-po-strahovke.html">Порядок, документы, износ</a></div></div>'''
 
-P=lambda key:f'<span class="{"" if PRICES.get(key) else "price__empty"}">{price_text(key)}</span>'
-def tile(photo,h,text,url,prices,cls=''):
-    rows=''.join(f'<p class="tile__price">{f"<span>{n}</span>" if n else ""}{P(k)}</p>' for k,n in prices)
-    return f'<article class="tile {cls}">{img(photo,PHOTO_ALT[photo],"tile__img")}<div class="tile__text"><h3><a href="{url}">{h}</a></h3>{text}{rows}</div></article>'
+
+def P(
+    key): return f'<span class="{"" if PRICES.get(key) else "price__empty"}">{price_text(key)}</span>'
+
+
+def tile(photo, h, text, url, prices, cls=''):
+    rows = ''.join(
+        f'<p class="tile__price">{f"<span>{n}</span>" if n else ""}{P(k)}</p>' for k, n in prices)
+    return f'<article class="tile {cls}">{img(photo, PHOTO_ALT[photo], "tile__img")}<div class="tile__text"><h3><a href="{url}">{h}</a></h3>{text}{rows}</div></article>'
+
+
 def tiles():
-    return '<div class="tiles">'+tile('ceh','Примеры восстановления после ДТП','Осмотр, дефектовка, кузовные работы и покраска.','primery-rabot.html',[('dtp','')],'tile--big')+tile('stapel','Геометрия кузова и стапель','Вытяжка кузова, ремонт и замена лонжеронов.','vosstanovlenie-geometrii-kuzova.html',[('geometriya','Восстановление геометрии'),('stapel','Стапельные работы')],'tile--big')+tile('kuzov','Кузовной ремонт после ДТП','Рихтовка, сварка, замена деталей.','kuzovnoy-remont.html',[('kuzov','')])+tile('pokraska','Покраска автомобиля после ДТП','Компьютерный подбор цвета.','pokraska-avtomobilya.html',[('pokraska','')])+tile('bamper','Ремонт бамперов после удара','Пайка, крепления, покраска.','remont-bamperov.html',[('bamper','')])+tile('steklo','Замена лобового стекла','С учётом датчиков и обогрева.','zamena-lobovogo-stekla.html',[('steklo','')],'tile--low')+tile('polirovka','Полировка автомобиля','Убираем мелкие риски и помутнение лака.','polirovka-avtomobilya.html',[('polirovka','')],'tile--low')+'</div>'+PRICE_NOTE
+    return '<div class="tiles">'+tile('ceh', 'Примеры восстановления после ДТП', 'Осмотр, дефектовка, кузовные работы и покраска.', 'primery-rabot.html', [('dtp', '')], 'tile--big')+tile('stapel', 'Геометрия кузова и стапель', 'Вытяжка кузова, ремонт и замена лонжеронов.', 'vosstanovlenie-geometrii-kuzova.html', [('geometriya', 'Восстановление геометрии'), ('stapel', 'Стапельные работы')], 'tile--big')+tile('kuzov', 'Кузовной ремонт после ДТП', 'Рихтовка, сварка, замена деталей.', 'kuzovnoy-remont.html', [('kuzov', '')])+tile('pokraska', 'Покраска автомобиля после ДТП', 'Компьютерный подбор цвета.', 'pokraska-avtomobilya.html', [('pokraska', '')])+tile('bamper', 'Ремонт бамперов после удара', 'Пайка, крепления, покраска.', 'remont-bamperov.html', [('bamper', '')])+tile('steklo', 'Замена лобового стекла', 'С учётом датчиков и обогрева.', 'zamena-lobovogo-stekla.html', [('steklo', '')], 'tile--low')+tile('polirovka', 'Полировка автомобиля', 'Убираем мелкие риски и помутнение лака.', 'polirovka-avtomobilya.html', [('polirovka', '')], 'tile--low')+'</div>'+PRICE_NOTE
+
 
 # Иконки преимуществ: ключ → контур 24×24
-ICON={
- 'tool':'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3.5 17.5l3 3 5.8-5.8a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4Z"/>',
- 'shield':'<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.3 7.5 9.5 4.3-1.2 7.5-4.9 7.5-9.5V6Z"/><path d="m8.8 12 2.3 2.3 4.2-4.6"/>',
- 'calc':'<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h1M12 12h1M15.5 12h0M8.5 16h1M12 16h1M15.5 16h0"/>',
- 'doc':'<path d="M7 3h7l4 4v14H7Z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',
- 'truck':'<path d="M3 6h11v10H3ZM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
+ICON = {
+    'tool': '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3.5 17.5l3 3 5.8-5.8a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4Z"/>',
+    'shield': '<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.3 7.5 9.5 4.3-1.2 7.5-4.9 7.5-9.5V6Z"/><path d="m8.8 12 2.3 2.3 4.2-4.6"/>',
+    'calc': '<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h1M12 12h1M15.5 12h0M8.5 16h1M12 16h1M15.5 16h0"/>',
+    'doc': '<path d="M7 3h7l4 4v14H7Z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',
+    'truck': '<path d="M3 6h11v10H3ZM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
 }
-ic=lambda k:f'<span class="versus__ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICON[k]}</svg></span>'
+
+
+def ic(
+    k): return f'<span class="versus__ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICON[k]}</svg></span>'
+
+
 # Строки сравнения идут парами по смыслу: оборудование, гарантия, цена. Тексты с действующего сайта.
-US=[('tool','Своё оборудование','Стапель, подбор краски на компьютере'),('shield','Гарантия','На все виды услуг'),('calc','Расчёт по нормативам','Нормативы изготовителя в AudaTex'),('doc','Документы для страховой','О ремонте и оплате'),('truck','Запчасти','Доставка новых и б/у')]
-THEM=[('Нет оборудования','Нечем точно определить повреждения'),('Нет гарантии','За ремонт никто не отвечает'),('Цена ниже','Но и качество ей соответствует')]
-def vs_row(icon,title,text): return f'<li>{icon}<span class="vs-card__text"><strong>{title}</strong>{text}</span></li>'
-def vs_media(photo,alt,cls): return f'<div class="vs-card__media">{img(photo,alt,"vs-card__img "+cls,"(max-width:820px) 100vw, 55vw")}</div>'
+US = [('tool', 'Своё оборудование', 'Стапель, подбор краски на компьютере'), ('shield', 'Гарантия', 'На все виды услуг'), ('calc', 'Расчёт по нормативам',
+                                                                                                                           'Нормативы изготовителя в AudaTex'), ('doc', 'Документы для страховой', 'О ремонте и оплате'), ('truck', 'Запчасти', 'Доставка новых и б/у')]
+THEM = [('Нет оборудования', 'Нечем точно определить повреждения'), ('Нет гарантии',
+                                                                     'За ремонт никто не отвечает'), ('Цена ниже', 'Но и качество ей соответствует')]
+
+
+def vs_row(icon, title,
+           text): return f'<li>{icon}<span class="vs-card__text"><strong>{title}</strong>{text}</span></li>'
+
+
+def vs_media(
+    photo, alt, cls): return f'<div class="vs-card__media">{img(photo, alt, "vs-card__img "+cls, "(max-width:820px) 100vw, 55vw")}</div>'
+
+
 def versus():
-    good=''.join(vs_row(ic(k),t,d) for k,t,d in US); bad=''.join(vs_row(CROSS,t,d) for t,d in THEM)
-    return f'''<div class="versus"><article class="vs-card vs-card--acg">{vs_media('kuzov','Мастер ACG в рабочей форме осматривает автомобиль в автосервисе','vs-card__img--acg')}
+    good = ''.join(vs_row(ic(k), t, d) for k, t, d in US)
+    bad = ''.join(vs_row(CROSS, t, d) for t, d in THEM)
+    return f'''<div class="versus"><article class="vs-card vs-card--acg">{vs_media('kuzov', 'Мастер ACG в рабочей форме осматривает автомобиль в автосервисе', 'vs-card__img--acg')}
 <div class="vs-card__head"><img class="vs-card__logo" src="img/logo-acg.png" width="110" height="51" alt="ACG"><h3>Кузовной ремонт в автосервисе ACG</h3></div>
 <ul class="vs-card__list">{good}</ul>
 <div class="vs-card__foot"><a class="btn" href="#ocenka">Оценить ремонт по фото</a><p class="vs-card__years"><b>Более 20 лет</b>работаем и берёмся за сложные случаи после аварий</p></div></article>
 <span class="versus__vs" aria-hidden="true">vs</span>
-<article class="vs-card vs-card--them">{vs_media('garazh','Повреждённый автомобиль после удара','')}
+<article class="vs-card vs-card--them">{vs_media('garazh', 'Повреждённый автомобиль после удара', '')}
 <div class="vs-card__head"><h3>Гаражный ремонт без стапеля</h3></div>
 <ul class="vs-card__list">{bad}</ul></article></div>'''
 
-GOOGLE_G='<svg class="rev__g" width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9Z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7Z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2c-2 1.5-4.5 2.4-7.2 2.4-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44Z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9Z"/></svg>'
-MONTHS=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря']
-def ru_date(iso): y,m,d=iso.split('-'); return f'{int(d)} {MONTHS[int(m)-1]} {y}'
-def stars(n): return f'<span class="rev__stars" role="img" aria-label="Оценка {n} из 5">'+''.join(f'<span{" class=is-on" if i<n else ""}>★</span>' for i in range(5))+'</span>'
+
+GOOGLE_G = '<svg class="rev__g" width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9Z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7Z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2c-2 1.5-4.5 2.4-7.2 2.4-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44Z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9Z"/></svg>'
+MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
+          'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря']
+
+
+def ru_date(iso): y, m, d = iso.split(
+    '-'); return f'{int(d)} {MONTHS[int(m)-1]} {y}'
+
+
+def stars(n): return f'<span class="rev__stars" role="img" aria-label="Оценка {n} из 5">'+''.join(
+    f'<span{" class=is-on" if i < n else ""}>★</span>' for i in range(5))+'</span>'
+
+
 def review_card(r):
-    r={**r,'author':esc(r['author']),'text':esc(r['text']).replace('\n','<br>'),'url':esc(r.get('url',''))}
-    link=('' if r.get('demo') else
-          f'<a class="rev__src" href="{r["url"]}" target="_blank" rel="noopener nofollow">{GOOGLE_G}Отзыв в Google</a>' if r.get('url') else f'<span class="rev__src">{GOOGLE_G}Google</span>')
-    badge=''
+    r = {**r, 'author': esc(r['author']), 'text': esc(r['text']
+                                                      ).replace('\n', '<br>'), 'url': esc(r.get('url', ''))}
+    link = ('' if r.get('demo') else
+            f'<a class="rev__src" href="{r["url"]}" target="_blank" rel="noopener nofollow">{GOOGLE_G}Отзыв в Google</a>' if r.get('url') else f'<span class="rev__src">{GOOGLE_G}Google</span>')
+    badge = ''
     return f'''<li class="rev__card"><article><header class="rev__head"><span class="rev__avatar" aria-hidden="true">{r["author"][:1]}</span><div><p class="rev__author">{r["author"]}</p><time datetime="{r["date"]}">{ru_date(r["date"])}</time></div>{badge}</header>
 {stars(r["rating"])}<div class="rev__text"><p>{r["text"]}</p></div><button class="rev__more" type="button" aria-expanded="false" hidden>Читать полностью</button>{link}</article></li>'''
+
+
 def reviews():
     """Слайдер отзывов. Оценка Google и кнопки в карточке «Отзывы» рядом с «О нас», здесь их не повторяем."""
-    demo='<p class="rev__note">Примеры отзывов для предпросмотра дизайна</p>' if any(r.get('demo') for r in REVIEWS) else ''
-    slider=demo+f'''<div class="rev" data-slider><div class="rev__viewport" tabindex="0" aria-label="Отзывы, листайте"><ul class="rev__track">{"".join(review_card(r) for r in REVIEWS)}</ul></div>
+    demo = '<p class="rev__note">Примеры отзывов для предпросмотра дизайна</p>' if any(
+        r.get('demo') for r in REVIEWS) else ''
+    slider = demo+f'''<div class="rev" data-slider><div class="rev__viewport" tabindex="0" aria-label="Отзывы, листайте"><ul class="rev__track">{"".join(review_card(r) for r in REVIEWS)}</ul></div>
 <div class="rev__nav"><button class="rev__arrow" type="button" data-dir="-1" aria-label="Предыдущие отзывы"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg></button><div class="rev__dots" role="group" aria-label="Страницы отзывов"></div><button class="rev__arrow" type="button" data-dir="1" aria-label="Следующие отзывы"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m7.5 4 6 6-6 6"/></svg></button></div></div>''' if REVIEWS else ''
     return f'<div class="block__head"><h2>Какие отзывы оставляют клиенты о ремонте в ACG?</h2></div>{slider}'
 
-STAGES=[('Диагностика','Определяем сложность повреждений, ищем скрытые.'),('Кузовные работы','Сварка, арматурные работы, рихтовка, геометрия кузова.'),('Подготовка','Зачищаем, обезжириваем, грунтуем для защиты от коррозии.'),('Покраска','Подбираем краску на компьютере и красим.'),('Лак и переходы','Покрываем лаком, убираем напыл, доводим цвет до однородного.'),('Защитная полировка','По согласованию с вами.')]
+
+STAGES = [('Диагностика', 'Определяем сложность повреждений, ищем скрытые.'), ('Кузовные работы', 'Сварка, арматурные работы, рихтовка, геометрия кузова.'), ('Подготовка', 'Зачищаем, обезжириваем, грунтуем для защиты от коррозии.'),
+          ('Покраска', 'Подбираем краску на компьютере и красим.'), ('Лак и переходы', 'Покрываем лаком, убираем напыл, доводим цвет до однородного.'), ('Защитная полировка', 'По согласованию с вами.')]
+
 
 def nums(items):
-    li=''.join(f'<li{" class=is-hot" if i==1 else ""}><span class="nums__n" aria-hidden="true">{i+1:02d}</span><strong>{t}</strong>{d}</li>' for i,(t,d) in enumerate(items))
+    li = ''.join(f'<li{" class=is-hot" if i == 1 else ""}><span class="nums__n" aria-hidden="true">{i+1:02d}</span><strong>{t}</strong>{d}</li>' for i, (t, d) in enumerate(items))
     return f'<ol class="nums">{li}</ol>'
+
+
 def promo():
     return f'''<div class="promo"><div class="promo__text"><h2>Когда проверяют подвеску после ДТП?</h2><p>Бесплатная диагностика подвески при условии ремонта у нас. После удара подвеску стоит проверить вместе с кузовом.</p>
-<a class="promo__phone" href="tel:{TEL}">{PHONE}</a><div class="actions"><a class="btn" href="#ocenka" data-fill="Интересует бесплатная диагностика подвески при ремонте.">Записаться</a></div></div>{img('stapel',PHOTO_ALT['stapel'],'promo__photo','(max-width:760px) 100vw, 40vw')}</div>'''
+<a class="promo__phone" href="tel:{TEL}">{PHONE}</a><div class="actions"><a class="btn" href="#ocenka" data-fill="Интересует бесплатная диагностика подвески при ремонте.">Записаться</a></div></div>{img('stapel', PHOTO_ALT['stapel'], 'promo__photo', '(max-width:760px) 100vw, 40vw')}</div>'''
 
-def answers():
-    rows=''.join(f'<tr><td><a href="{u}">{n}</a></td><td>{price_text(k)}</td></tr>' for u,n,k in (
-        ('./','Ремонт авто после ДТП','dtp'),
-        ('remont-po-strahovke.html','Ремонт авто по страховке',None),
-        ('kuzovnoy-remont.html','Кузовной ремонт','kuzov'),
-        ('vosstanovlenie-geometrii-kuzova.html','Восстановление геометрии кузова','geometriya'),
-        ('pokraska-avtomobilya.html','Покраска автомобиля','pokraska'),
-        ('remont-bamperov.html','Ремонт бамперов','bamper'),
-        ('zamena-lobovogo-stekla.html','Замена лобового стекла','steklo'),
-        ('polirovka-avtomobilya.html','Полировка автомобиля','polirovka')))
-    return f'''<div class="prose">
-<h2>Где отремонтировать автомобиль после ДТП в Гродно?</h2>
-<p>В автосервисе ACG: деревня Каролино, дом 60а, в 2 км от Гродно. Более 20 лет восстанавливаем автомобили после аварий: дефектовка, стапель, кузов и покраска. Телефон {PHONE}.</p>
-<h2>Сколько стоит ремонт авто после ДТП в Гродно?</h2>
-<p>Ремонт после ДТП и ремонт по страховке считают по оценке. Ниже предварительные цены отдельных работ. {PRICE_FINAL}</p>
-<div class="seo-table"><table><tr><th>Услуга</th><th>Стоимость</th></tr>{rows}</table></div>
-<h2>Чем оценка по фото отличается от осмотра?</h2>
-<div class="seo-table"><table><tr><th>Способ</th><th>Что можно узнать</th></tr><tr><td>По фото</td><td>Предварительную стоимость. Часть повреждений скрыта за бампером, крыльями и обшивкой.</td></tr><tr><td>После осмотра</td><td>Окончательную стоимость после дефектовки.</td></tr></table></div>
-<h2>Как проходит ремонт авто по страховке?</h2>
-<p>Сначала оформляют ДТП и получают акт осмотра. Затем СТО сверяет акт с повреждениями, при скрытых дефектах нужен дополнительный осмотр до начала работ. Порядок для автогражданки и КАСКО описан на странице <a href="remont-po-strahovke.html">ремонта авто по страховке</a>.</p>
-</div>'''
 
-def home_body(section,head):
-    return f'''<section class="hero">{img('ceh',PHOTO_ALT['ceh'],'hero__bg','100vw',False)}<div class="wrap hero__grid"><div><p class="hero__kicker">Каролино, 2 км от Гродно</p><h1>Ремонт и восстановление автомобилей после ДТП в Гродно</h1>
+def home_body(section, head):
+    return f'''<section class="hero">{img('ceh', PHOTO_ALT['ceh'], 'hero__bg', '100vw', False)}<div class="wrap hero__grid"><div><p class="hero__kicker">Каролино, 2 км от Гродно</p><h1>Ремонт и восстановление автомобилей после ДТП в Гродно</h1>
 <p class="hero__lead">Автосервис ACG в Каролино восстанавливает автомобили после аварии: дефектовка, стапель, кузов и покраска. Более 20 лет работы. Ремонт по КАСКО и автогражданке описан на странице <a href="remont-po-strahovke.html">ремонта авто по страховке</a>.</p>
 {quick()}</div>
-<div class="hero__frame">{compare(hy,True)}<p class="compare-note"><a href="{hy['slug']}.html">Hyundai после лобового удара: ремонт занял 13 дней</a></p></div></div><div class="wrap"><ul class="facts"><li><svg class="facts__ic" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/></svg><strong>Более 20 лет работы</strong>Берёмся за сложные случаи после аварий</li><li><svg class="facts__ic" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg><strong>Договоры со страховыми</strong>КАСКО и автогражданка</li><li><svg class="facts__ic" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5a4 4 0 0 0 4.9 4.9L21 12l-9 9-3-3 9-9-1.6-1.6a4 4 0 0 0-4.9-4.9L14 5"/></svg><strong>Работаем на стапеле</strong>Возвращаем размеры кузова</li><li><svg class="facts__ic" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><strong>Гарантия</strong>На все виды услуг</li></ul></div></section>
-{section(head('Какие повреждения проверяют после ДТП?','Нажмите на часть машины: покажем, что проверить и как это ремонтируют.')+damage())}
-{section(head('Какие автомобили восстановили после ДТП?')+works(),'block--dark','gallery')}
-{section(road(),'','strahovka')}
-{section(head('Какие услуги и цены на кузовной ремонт после ДТП?')+tiles(),'','services')}
-{section(answers(),'','otvety')}
-{section(head('Чем ремонт в ACG отличается от гаражного ремонта?')+versus(),'block--why')}
-{section(head('Как восстанавливают автомобиль после ДТП в Гродно?','Шесть этапов, через которые проходит машина после ДТП. Скрытые повреждения ищем на первом, до начала работ.')+nums(STAGES))}
-{section(promo(),'','stock')}
+<div class="hero__frame">{compare(hy, True)}<p class="compare-note"><a href="{hy['slug']}.html">Hyundai после лобового удара: ремонт занял 13 дней</a></p></div></div><div class="wrap"><ul class="facts"><li><svg class="facts__ic" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/></svg><strong>Более 20 лет работы</strong>Берёмся за сложные случаи после аварий</li><li><svg class="facts__ic" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg><strong>Договоры со страховыми</strong>КАСКО и автогражданка</li><li><svg class="facts__ic" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5a4 4 0 0 0 4.9 4.9L21 12l-9 9-3-3 9-9-1.6-1.6a4 4 0 0 0-4.9-4.9L14 5"/></svg><strong>Работаем на стапеле</strong>Возвращаем размеры кузова</li><li><svg class="facts__ic" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><strong>Гарантия</strong>На все виды услуг</li></ul></div></section>
+{section(head('Какие повреждения проверяют после ДТП?', 'Нажмите на часть машины: покажем, что проверить и как это ремонтируют.')+damage())}
+{section(head('Какие автомобили восстановили после ДТП?')+works(), 'block--dark', 'gallery')}
+{section(road(), '', 'strahovka')}
+{section(head('Какие услуги и цены на кузовной ремонт после ДТП?')+tiles(), '', 'services')}
+{section(head('Чем ремонт в ACG отличается от гаражного ремонта?')+versus(), 'block--why')}
+{section(head('Как восстанавливают автомобиль после ДТП в Гродно?', 'Шесть этапов, через которые проходит машина после ДТП. Скрытые повреждения ищем на первом, до начала работ.')+nums(STAGES))}
+{section(promo(), '', 'stock')}
 {section(f"""<div class="about"><div><h2>Кто ремонтирует автомобили после ДТП в Каролино?</h2><p style="margin-top:22px">Автосервис ООО «АЦГ» работает более 20 лет. Не экономим на запчастях, используем качественные материалы и берёмся за сложные случаи. Ремонтируем автомобили любого года выпуска.</p><p>После ДТП сначала ищем скрытые повреждения, при необходимости возвращаем геометрию кузова на стапеле, считаем работы по нормативам изготовителя в AudaTex и подбираем цвет на компьютере.</p><p>Мы находимся в деревне Каролино Гродненского района, в 2 км от города. Если нужен ремонт по КАСКО или автогражданке, откройте страницу <a href="remont-po-strahovke.html">ремонта авто по страховке</a>.</p></div>
-<div><h2>Какая оценка у автосервиса ACG в Google?</h2><div class="rating"><b>4,6</b><span>оценка в Google, 61 отзыв<br>на 16 декабря 2026 года</span></div><div class="actions"><a class="btn" href="{GMAP}" target="_blank" rel="noopener">Google</a><a class="btn btn--line" href="{YMAP}" target="_blank" rel="noopener">Яндекс</a><a class="btn btn--line" href="{REVIEW_URL}" target="_blank" rel="noopener">Оставить отзыв</a></div></div></div>""",'','about')}
-{section(reviews(),'','otzyvy') if REVIEWS else ''}
-{section(f"""<div class="faq-grid"><div class="block__head" style="margin:0"><h2>Какие вопросы чаще задают о ремонте после ДТП в Гродно?</h2><p>Не нашли ответ? Позвоните: <a class="nowrap" href="tel:{TEL}">{PHONE}</a></p></div>{faq(HOME_FAQ)}</div>""",'','faq')}
+<div><h2>Какая оценка у автосервиса ACG в Google?</h2><div class="rating"><b>4,6</b><span>оценка в Google, 61 отзыв<br>на 16 декабря 2026 года</span></div><div class="actions"><a class="btn" href="{GMAP}" target="_blank" rel="noopener">Google</a><a class="btn btn--line" href="{YMAP}" target="_blank" rel="noopener">Яндекс</a><a class="btn btn--line" href="{REVIEW_URL}" target="_blank" rel="noopener">Оставить отзыв</a></div></div></div>""", '', 'about')}
+{section(reviews(), '', 'otzyvy') if REVIEWS else ''}
+{section(f"""<div class="faq-grid"><div class="block__head" style="margin:0"><h2>Какие вопросы чаще задают о ремонте после ДТП в Гродно?</h2><p>Не нашли ответ? Позвоните: <a class="nowrap" href="tel:{TEL}">{PHONE}</a></p></div>{faq(HOME_FAQ)}</div>""", '', 'faq')}
 {quote('Ремонт авто после ДТП')}
-{section(f"""<div class="contacts"><div><h2>Где находится автосервис ACG рядом с Гродно?</h2><dl class="spec"><div><dt>Телефон</dt><dd><a href="tel:{TEL}">{PHONE}</a></dd></div><div><dt>Адрес</dt><dd>Гродненский район, д. Каролино, 60а. 2 км от Гродно</dd></div><div><dt>Время работы</dt><dd>Пн–Пт 9:00–19:00, Сб 9:00–14:00, Вс выходной</dd></div><div><dt>Почта</dt><dd><a href="mailto:{MAIL}">{MAIL}</a></dd></div></dl><a class="btn" href="https://yandex.by/maps/?rtext=~53.6284143,23.7050005&amp;rtt=auto" target="_blank" rel="noopener" data-goal="route_click">Построить маршрут</a></div><div class="map is-on"><iframe src="{MAPFRAME}" title="ACG на Яндекс Картах: Гродненский район, д. Каролино, 60а" loading="lazy" allowfullscreen></iframe></div></div>""",'block--dark','contacts')}'''
+{section(f"""<div class="contacts"><div><h2>Где находится автосервис ACG рядом с Гродно?</h2><dl class="spec"><div><dt>Телефон</dt><dd><a href="tel:{TEL}">{PHONE}</a></dd></div><div><dt>Адрес</dt><dd>Гродненский район, д. Каролино, 60а. 2 км от Гродно</dd></div><div><dt>Время работы</dt><dd>Пн–Пт 9:00–19:00, Сб 9:00–14:00, Вс выходной</dd></div><div><dt>Почта</dt><dd><a href="mailto:{MAIL}">{MAIL}</a></dd></div></dl><a class="btn" href="https://yandex.by/maps/?rtext=~53.6284143,23.7050005&amp;rtt=auto" target="_blank" rel="noopener" data-goal="route_click">Построить маршрут</a></div><div class="map is-on"><iframe src="{MAPFRAME}" title="ACG на Яндекс Картах: Гродненский район, д. Каролино, 60а" loading="lazy" allowfullscreen></iframe></div></div>""", 'block--dark', 'contacts')}'''
