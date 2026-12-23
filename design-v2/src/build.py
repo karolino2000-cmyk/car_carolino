@@ -103,7 +103,7 @@ MORE=['remont-po-strahovke','primery-rabot','chto-delat-posle-dtp','kuzovnoy-rem
 def more(slug,n=6): return section(head('Другие страницы по ремонту после ДТП')+cards([m for m in MORE if m!=slug][:n]))
 def aside(key=None):
     price=f'<div><h3>Стоимость</h3><p class="aside__price{"" if PRICES.get(key) else " price__empty"}" style="margin-top:10px">{price_text(key)}</p></div><p>{PRICE_FINAL}</p>' if key else '<h3>Оценка ремонта</h3><p>Пришлите фото повреждений, назовём предварительную стоимость ремонта.</p>'
-    return f'<aside class="aside">{price}<a class="btn" href="#ocenka">Оценить по фото</a><a class="btn btn--line" href="tel:{TEL}">{PHONE}</a></aside>'
+    return f'<aside class="aside">{price}<a class="btn" href="#repair-estimate">Оценить по фото</a><a class="btn btn--line" href="tel:{TEL}">{PHONE}</a></aside>'
 def layout(body,key=None): return section(f'<div class="layout"><div class="prose">{body}</div>{aside(key)}</div>')
 
 def service(slug,c):
@@ -134,7 +134,7 @@ def work_page(w):
     pics=[f"img/works/{w['id']}-{t}" for t in ('do','posle')]
     pair=''.join(f'<figure><img src="{p}.webp" srcset="{p}-640.webp 640w, {p}.webp 1120w" sizes="(max-width:760px) 50vw, 600px" width="1120" height="840" alt="{a}" loading="lazy"><figcaption>{t}</figcaption></figure>' for p,a,t in zip(pics,w['alt'],('До ремонта','После ремонта')))
     others=[x['slug'] for x in WORKS if x is not w]+[w['service'][0].removesuffix('.html')]
-    body=f'<section class="hero"><div class="wrap hero__grid"><div>{crumbs(trail)}<h1 style="margin-top:22px">{w["h"]}</h1><p class="hero__lead">Срок ремонта: {w["days"]}.</p><div class="actions"><a class="btn" href="#ocenka">Оценить свою машину по фото</a></div></div>{compare(w,True)}</div></section>'+layout(spec(w)+w['body'])+section(f'<div class="pair">{pair}</div>','block--primer')+quote(f'Похожий ремонт: {w["h"]}','Оценка похожих повреждений по фото')+section(head('Другие примеры восстановления после ДТП')+cards(others))
+    body=f'<section class="hero"><div class="wrap hero__grid"><div>{crumbs(trail)}<h1 style="margin-top:22px">{w["h"]}</h1><p class="hero__lead">Срок ремонта: {w["days"]}.</p><div class="actions"><a class="btn" href="#repair-estimate">Оценить стоимость ремонта</a><a class="btn btn--line" href="tel:{TEL}">Позвонить</a></div></div>{compare(w,True)}</div></section>'+layout(spec(w)+w['body'])+section(f'<div class="pair">{pair}</div>','block--primer')+quote(f'Похожий ремонт: {w["h"]}','Оценка похожих повреждений по фото')+section(head('Другие примеры восстановления после ДТП')+cards(others))
     page(w['slug'],w['title'],w['desc'],body,[trail_ld(trail,url),article_ld(w['h'],w['desc'],url,[image_ld(BASE+p+'.jpg',a,1120,840) for p,a in zip(pics,w['alt'])])],og=pics[1]+'.jpg',og_type='article',about={"@id":url+"#article"},main=url+"#article")
 
 def not_found():
@@ -204,6 +204,7 @@ legacy=OUT/'PHPMailer'
 if legacy.exists(): shutil.rmtree(legacy)
 shutil.copy(HERE/'mail.php',OUT/'mail.php')
 shutil.copy(HERE/'lead-guard.php',OUT/'lead-guard.php')
+shutil.copy(HERE/'form-token.php',OUT/'form-token.php')
 shutil.copy(HERE.parent/'cacert.pem',OUT/'cacert.pem')
 vendor_src=HERE.parent/'vendor'/'phpmailer'/'phpmailer'
 vendor_out=OUT/'vendor'/'phpmailer'/'phpmailer'

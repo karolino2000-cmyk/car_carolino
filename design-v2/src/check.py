@@ -66,10 +66,13 @@ for n,s in sorted(pages.items()):
     if re.search(r'<img(?![^>]*alt=)',s): err(n,'нет alt')
     lv=[int(x) for x in re.findall(r'<h([1-4])',s)]
     if any(b-a>1 for a,b in zip(lv,lv[1:])): err(n,'пропуск уровня заголовка',lv)
+    if s.count('<form')!=1 or s.count('data-lead')!=1: err(n,'на странице должна быть одна форма заявки')
+    if 'id="repair-estimate"' not in s: err(n,'нет блока оценки ремонта')
+    if '#ocenka' in s or 'class="quick"' in s: err(n,'осталась старая форма или якорь')
     if not {'G-0EE5H21BQ1','109160425'}<=set(re.findall(r'G-0EE5H21BQ1|109160425',s)): err(n,'счётчики')
     print(f'{n:40} T{len(t)} D{len(d)} слов {len(plain(re.sub(r"<script.*?</script>","",s[s.find("<main"):s.find("</main")],flags=re.S)).split())}')
 for n in set(pages)-linked-{'404.html','index.html'}: err('нет входящих ссылок',n)
-for need in ('robots.txt','sitemap.xml','llms.txt','.htaccess','404.html',*VERIFY):
+for need in ('robots.txt','sitemap.xml','llms.txt','.htaccess','404.html','mail.php','lead-guard.php','form-token.php',*VERIFY):
     if not (OUT/need).exists(): err('нет файла',need)
 robots=(OUT/'robots.txt').read_text(); sitemap=(OUT/'sitemap.xml').read_text(); ht=(OUT/'.htaccess').read_text(); llms=(OUT/'llms.txt').read_text()
 if '404.html' in sitemap: err('404 в sitemap')

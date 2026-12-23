@@ -5,19 +5,9 @@ from parts import *
 hy, to, au = WORKS
 CROSS = '<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="none" stroke="#8d9296" stroke-width="2"/><path d="m9 9 8 8m0-8-8 8" stroke="#8d9296" stroke-width="2"/></svg>'
 
-CAMERA = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h2.3l1.4-2h7.6l1.4 2h2.3A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5Z"/><circle cx="12" cy="13" r="3.5"/></svg>'
-
-
-def quick():
-    """Форма первого экрана: телефон только цифрами с кодом +375, письмо уходит на почту."""
-    return f'''<form class="quick" data-lead data-multi data-default="Нужна оценка ремонта после ДТП. Перезвоните мне." method="post" action="mail.php" enctype="multipart/form-data" novalidate>
-<input class="form__trap" type="text" name="check_val" tabindex="-1" autocomplete="off" aria-hidden="true">
-<input type="hidden" name="pos-name" value="Быстрая оценка с первого экрана">
-<label class="quick__drop"><input type="file" accept="image/jpeg,image/png,image/webp" multiple>{CAMERA}<span><strong>Добавить фото повреждений</strong><small>Можно без фото или 3–10 разных: JPG, PNG или WebP, до 10 МБ</small></span></label>
-<ul class="thumbs" aria-label="Выбранные фото"></ul>
-<div class="quick__row"><label class="quick__phone"><span class="vh">Телефон</span><input type="tel" name="phone" autocomplete="tel" inputmode="numeric" placeholder="+375 (__) ___-__-__" data-mask required aria-describedby="quick-status"></label>
-<button class="btn" type="submit"><span class="btn__spin" aria-hidden="true"></span><span class="btn__text">Узнать стоимость ремонта</span></button></div>
-<p class="form__status" id="quick-status" role="status" aria-live="polite"></p></form>'''
+def hero_actions():
+    """Первый экран без формы: оценка ведёт к единственной форме страницы."""
+    return f'<div class="actions hero__actions"><a class="btn" href="#repair-estimate">Оценить стоимость ремонта</a><a class="btn btn--line" href="tel:{TEL}">Позвонить</a></div>'
 
 
 # зона, вкладка, заголовок, текст, пункты, ссылка, текст заявки
@@ -48,7 +38,7 @@ CAR = '''<svg viewBox="0 0 260 520" role="img" aria-label="Схема автом
 def damage():
     tabs = ''.join(
         f'<button type="button" role="tab" id="t-{z}" aria-controls="p-{z}" aria-selected="{"true" if i == 0 else "false"}" data-tab="{z}">{t}</button>' for i, (z, t, *_) in enumerate(DAMAGE))
-    panels = ''.join(f'<div class="panel" role="tabpanel" id="p-{z}" aria-labelledby="t-{z}"><h3>{h}</h3><p>{p}</p><ul>{"".join(f"<li>{x}</li>" for x in li)}</ul><div class="actions"><a class="btn" href="#ocenka" data-fill="{
+    panels = ''.join(f'<div class="panel" role="tabpanel" id="p-{z}" aria-labelledby="t-{z}"><h3>{h}</h3><p>{p}</p><ul>{"".join(f"<li>{x}</li>" for x in li)}</ul><div class="actions"><a class="btn" href="#repair-estimate" data-fill="{
                      fill}">Оценить по фото</a><a class="btn btn--line" href="{u[0]}">{u[1]}</a></div></div>' for z, t, h, p, li, u, fill in DAMAGE)
     return f'<div class="damage" data-tabs><div class="damage__car">{CAR}</div><div class="damage__body"><div class="tabs" role="tablist" aria-label="Что повреждено">{tabs}</div>{panels}</div></div>'
 
@@ -56,7 +46,7 @@ def damage():
 def works():
     tabs = ''.join(
         f'<button type="button" role="tab" id="t-{w["id"]}" aria-controls="p-{w["id"]}" aria-selected="{"true" if i == 0 else "false"}" data-tab="{w["id"]}">{w["brand"]}</button>' for i, w in enumerate((to, au, hy)))
-    rows = ''.join(f'<article class="stage" role="tabpanel" id="p-{w["id"]}" aria-labelledby="t-{w["id"]}">{compare(w)}<div><p class="days">{w["days"]}</p><h3>{w["h"]}</h3><dl class="spec"><div><dt>Повреждения</dt><dd>{w["dmg"]}</dd></div><div><dt>Что сделали</dt><dd>{w["work"]}</dd></div></dl><div class="actions"><a class="btn" href="#ocenka" data-fill="Похожие повреждения, как у {w["brand"]} в примерах.">Хочу так же</a><a class="btn btn--line" href="{w["slug"]}.html">Подробнее</a></div></div></article>' for w in (to, au, hy))
+    rows = ''.join(f'<article class="stage" role="tabpanel" id="p-{w["id"]}" aria-labelledby="t-{w["id"]}">{compare(w)}<div><p class="days">{w["days"]}</p><h3>{w["h"]}</h3><dl class="spec"><div><dt>Повреждения</dt><dd>{w["dmg"]}</dd></div><div><dt>Что сделали</dt><dd>{w["work"]}</dd></div></dl><div class="actions"><a class="btn" href="#repair-estimate" data-fill="Похожие повреждения, как у {w["brand"]} в примерах.">Хочу так же</a><a class="btn btn--line" href="{w["slug"]}.html">Подробнее</a></div></div></article>' for w in (to, au, hy))
     return f'<div data-tabs><div class="tabs" role="tablist" aria-label="Примеры работ">{tabs}</div>{rows}</div>'
 
 
@@ -69,7 +59,7 @@ def road():
         f'<li{" class=is-acg" if a else ""}><strong>{t}</strong>{d}</li>' for t, d, a in ROAD)
     return f'''<div class="road"><div class="road__head"><h2>Страховой случай после ДТП</h2><div><p>В большинстве случаев по автогражданке укладываемся в сумму, которую выплачивает страховая. Со страховыми работаем по договорам, скрытые повреждения фиксируем до начала ремонта. Порядок, документы и отличие КАСКО от автогражданки собраны на странице <a href="remont-po-strahovke.html">ремонта авто по страховке</a>.</p></div></div>
 <ol class="road__list">{li}</ol><p class="road__key">Белым отмечено то, что делаем мы</p>
-<div class="actions" style="margin-top:28px"><a class="btn" href="#ocenka" data-insurance="нужна консультация">Спросить о своём случае</a><a class="btn btn--line" href="remont-po-strahovke.html">Порядок, документы, износ</a></div></div>'''
+<div class="actions" style="margin-top:28px"><a class="btn" href="#repair-estimate" data-insurance="нужна консультация">Спросить о своём случае</a><a class="btn btn--line" href="remont-po-strahovke.html">Порядок, документы, износ</a></div></div>'''
 
 
 def P(
@@ -121,7 +111,7 @@ def versus():
     return f'''<div class="versus"><article class="vs-card vs-card--acg">{vs_media('kuzov', 'Мастер ACG в рабочей форме осматривает автомобиль в автосервисе', 'vs-card__img--acg')}
 <div class="vs-card__head"><img class="vs-card__logo" src="img/logo-acg.png" width="110" height="51" alt="ACG"><h3>Кузовной ремонт в автосервисе ACG</h3></div>
 <ul class="vs-card__list">{good}</ul>
-<div class="vs-card__foot"><a class="btn" href="#ocenka">Оценить ремонт по фото</a><p class="vs-card__years"><b>Более 20 лет</b>работаем и берёмся за сложные случаи после аварий</p></div></article>
+<div class="vs-card__foot"><a class="btn" href="#repair-estimate">Оценить ремонт по фото</a><p class="vs-card__years"><b>Более 20 лет</b>работаем и берёмся за сложные случаи после аварий</p></div></article>
 <span class="versus__vs" aria-hidden="true">vs</span>
 <article class="vs-card vs-card--them">{vs_media('garazh', 'Повреждённый автомобиль после удара', '')}
 <div class="vs-card__head"><h3>Гаражный ремонт без стапеля</h3></div>
@@ -186,13 +176,13 @@ def nums(items):
 
 def promo():
     return f'''<div class="promo"><div class="promo__text"><h2>Диагностика подвески после ДТП</h2><p>Бесплатная диагностика подвески при условии ремонта у нас. После удара подвеску стоит проверить вместе с кузовом.</p>
-<a class="promo__phone" href="tel:{TEL}">{PHONE}</a><div class="actions"><a class="btn" href="#ocenka" data-fill="Интересует бесплатная диагностика подвески при ремонте.">Записаться</a></div></div>{img('stapel', PHOTO_ALT['stapel'], 'promo__photo', '(max-width:760px) 100vw, 40vw')}</div>'''
+<a class="promo__phone" href="tel:{TEL}">{PHONE}</a><div class="actions"><a class="btn" href="#repair-estimate" data-fill="Интересует бесплатная диагностика подвески при ремонте.">Записаться</a></div></div>{img('stapel', PHOTO_ALT['stapel'], 'promo__photo', '(max-width:760px) 100vw, 40vw')}</div>'''
 
 
 def home_body(section, head):
     return f'''<section class="hero">{img('ceh', PHOTO_ALT['ceh'], 'hero__bg', '100vw', False)}<div class="wrap hero__grid"><div><p class="hero__kicker">Каролино, 2 км от Гродно</p><h1>Ремонт и восстановление автомобилей после ДТП в Гродно</h1>
 <p class="hero__lead">Автосервис ACG в Каролино восстанавливает автомобили после аварии: дефектовка, стапель, кузов и покраска. Более 20 лет работы. Ремонт по КАСКО и автогражданке описан на странице ремонта авто по страховке.</p>
-{quick()}</div>
+{hero_actions()}</div>
 <div class="hero__frame">{compare(hy, True)}<p class="compare-note"><a href="{hy['slug']}.html">Hyundai после лобового удара: ремонт занял 13 дней</a></p></div></div><div class="wrap"><ul class="facts"><li><span class="facts__ic" aria-hidden="true"><svg width="44" height="44" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="18" r="13"/><path d="m24 10 2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8Z"/><path d="m15 28-5 15 9-4 5 5 3-13"/><path d="m33 28 5 15-9-4-5 5"/></svg></span><strong>Более 20 лет работы</strong><span>Берёмся за сложные случаи после аварий.</span></li><li><span class="facts__ic" aria-hidden="true"><svg width="44" height="44" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M25 5H10a3 3 0 0 0-3 3v32a3 3 0 0 0 3 3h16"/><path d="M25 5v10h10L25 5Z"/><path d="M35 15v6"/><path d="M13 21h14M13 27h10M13 33h8"/><path d="M34 23c3 2 6 3 10 4v6c0 6-4 10-10 13-6-3-10-7-10-13v-6c4-1 7-2 10-4Z"/><path d="m29 34 4 4 6-7"/></svg></span><strong>Договоры со страховыми</strong><span>КАСКО и автогражданка.</span></li><li><span class="facts__ic" aria-hidden="true"><svg width="44" height="44" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m8 20 5-10h22l5 10"/><path d="M9 20h30a4 4 0 0 1 4 4v8H5v-8a4 4 0 0 1 4-4Z"/><path d="M9 32v4h7v-4M32 32v4h7v-4"/><path d="M10 26h6M32 26h6M21 27h6"/><path d="M3 40h42v4H3z"/><path d="M7 36v4M41 36v4"/><path d="M2 12v23M46 12v23"/><path d="M2 16h7M39 16h7"/></svg></span><strong>Работаем на стапеле</strong><span>Восстанавливаем геометрию кузова.</span></li><li><span class="facts__ic" aria-hidden="true"><svg width="44" height="44" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 4c6 4 12 6 18 7v12c0 10-7 17-18 22C13 40 6 33 6 23V11c6-1 12-3 18-7Z"/><path d="m15 24 6 6 12-13"/></svg></span><strong>Гарантия</strong><span>На все виды услуг.</span></li></ul></div></section>
 {section(head('Повреждения после ДТП', 'Нажмите на часть машины: покажем, что проверить и как это ремонтируют.')+damage())}
 {section(head('Примеры восстановления после ДТП')+works(), 'block--dark', 'gallery')}

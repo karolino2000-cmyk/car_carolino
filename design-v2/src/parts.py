@@ -32,19 +32,21 @@ def form(pos,insurance=True):
     half=' form__half' if insurance else ''
     return f'''<form class="form" data-lead method="post" action="mail.php" enctype="multipart/form-data" novalidate>
 <input class="form__trap" type="text" name="check_val" tabindex="-1" autocomplete="off" aria-hidden="true">
+<input type="hidden" name="csrf" value="">
 <input type="hidden" name="pos-name" value="{pos}">
-<div><label class="drop"><input type="file" accept="image/jpeg,image/png,image/webp" multiple><strong>Добавить фото повреждений</strong>Опишите повреждение или добавьте 3–10 разных фото: машина целиком, повреждения вблизи, акт осмотра</label></div>
-<ul class="thumbs"></ul>
+<div><label class="drop"><input type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple><strong>Добавить фото повреждений</strong><span>Минимум 3 фото: JPG, PNG или WebP</span></label></div>
+<ul class="thumbs" aria-label="Выбранные фото"></ul>
+<p class="form__files" hidden></p>
 <label class="field form__half">Имя<input type="text" name="name" autocomplete="name" maxlength="80"></label>
 <label class="field form__half">Телефон<input type="tel" name="phone" autocomplete="tel" inputmode="numeric" placeholder="+375 (__) ___-__-__" data-mask required></label>
 <label class="field{half}">Марка и модель<input type="text" name="car_brand" maxlength="80"></label>
 {ins}
-<label class="field">Что случилось с машиной<textarea name="message" maxlength="850"></textarea></label>
+<label class="field">Что случилось с машиной<textarea name="message" maxlength="850" placeholder="Опишите повреждение"></textarea></label>
 <button class="btn btn--yellow" type="submit"><span class="btn__spin" aria-hidden="true"></span><span class="btn__text">Отправить на оценку</span></button>
 <p class="form__status" role="status" aria-live="polite"></p>
 </form>'''
 def quote(pos,h='Оценка ремонта по фото',p='Пришлите фото повреждений. Посмотрим, перезвоним и назовём предварительную стоимость.'):
-    return f'''<section class="block" id="ocenka"><div class="wrap"><div class="quote"><div class="quote__main"><h2>{h}</h2><p class="quote__lead">{p}</p>{form(pos)}</div>
+    return f'''<section class="block" id="repair-estimate"><div class="wrap"><div class="quote"><div class="quote__main"><h2>{h}</h2><p class="quote__lead">{p}</p>{form(pos)}</div>
 <div class="quote__side">{img('kuzov',PHOTO_ALT['kuzov'],'quote__photo','(max-width:760px) 100vw, 40vw')}<div class="quote__card"><p>Если ремонт по страховке, приложите акт осмотра: сверим его с повреждениями и подскажем порядок действий.</p>
 <p>Или позвоните: <a class="nowrap" href="tel:{TEL}"><strong>{PHONE}</strong></a></p><div class="actions" data-messengers data-class="btn btn--light" hidden></div></div></div></div></div></section>'''
 
@@ -75,10 +77,10 @@ def footer():
 {col('После ДТП',[('primery-rabot.html','Примеры работ'),('remont-po-strahovke.html','Ремонт по страховке'),('chto-delat-posle-dtp.html','Что делать после ДТП'),('vosstanovlenie-geometrii-kuzova.html','Геометрия кузова')])}
 {col('Услуги',[('kuzovnoy-remont.html','Кузовной ремонт'),('pokraska-avtomobilya.html','Покраска автомобиля'),('remont-bamperov.html','Ремонт бамперов'),('zamena-lobovogo-stekla.html','Замена лобового стекла'),('polirovka-avtomobilya.html','Полировка автомобиля')])}
 <div class="foot__contacts"><p class="foot__title">Контакты</p><ul><li><span>Телефон</span><a href="tel:{TEL}">{PHONE}</a></li><li><span>Почта</span><a href="mailto:{MAIL}">{MAIL}</a></li><li><span>Адрес</span><a href="{YMAP}" target="_blank" rel="noopener">{ADDR}<br>2 км от Гродно</a></li><li><span>Время работы</span>Пн–Пт 9:00–19:00<br>Сб 9:00–14:00<br>Вс выходной</li></ul><a class="btn btn--line foot__route" href="{ROUTE}" target="_blank" rel="noopener" data-goal="route_click">Построить маршрут</a></div></div></footer>
-<nav class="bar" aria-label="Быстрая связь"><a href="tel:{TEL}">Позвонить</a><a class="bar__main" href="#ocenka">Оценить по фото</a><span data-messengers="1" data-place="before" hidden></span><a href="remont-po-strahovke.html">По страховке</a></nav>'''
+<nav class="bar" aria-label="Быстрая связь"><a href="tel:{TEL}">Позвонить</a><a class="bar__main" href="#repair-estimate">Оценить по фото</a><span data-messengers="1" data-place="before" hidden></span><a href="remont-po-strahovke.html">По страховке</a></nav>'''
 def cards(slugs):
     return '<ul class="cards">'+''.join(f'<li><a class="card" href="{s}.html"><span class="card__img"><img src="{PAGES[s][2]}" width="640" height="400" alt="{PAGES[s][0]}" loading="lazy"></span><span class="card__text"><strong>{PAGES[s][0]}</strong><span>{PAGES[s][1]}</span></span><span class="card__go">{ARROW}</span></a></li>' for s in slugs)+'</ul>'
 def crumbs(trail): return '<nav aria-label="Путь"><ol class="crumbs">'+''.join(f'<li><a href="{"./" if u=="/" else u}">{t}</a></li>' for u,t in trail[:-1])+f'<li aria-current="page">{trail[-1][1]}</li></ol></nav>'
 def page_hero(h1,lead,trail,photo=None):
     pic=img(photo,PHOTO_ALT[photo],'page-hero__photo',lazy=False) if photo else ''
-    return f'<section class="page-hero{"" if photo else " page-hero--plain"}"><div class="page-hero__grid"><div class="page-hero__text">{crumbs(trail)}<h1>{h1}</h1><p class="hero__lead" style="margin:0">{lead}</p><div class="actions"><a class="btn" href="#ocenka">Оценить по фото</a><a class="btn btn--line" href="tel:{TEL}">Позвонить</a></div></div>{pic}</div></section>'
+    return f'<section class="page-hero{"" if photo else " page-hero--plain"}"><div class="page-hero__grid"><div class="page-hero__text">{crumbs(trail)}<h1>{h1}</h1><p class="hero__lead" style="margin:0">{lead}</p><div class="actions"><a class="btn" href="#repair-estimate">Оценить стоимость ремонта</a><a class="btn btn--line" href="tel:{TEL}">Позвонить</a></div></div>{pic}</div></section>'
