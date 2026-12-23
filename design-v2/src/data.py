@@ -12,7 +12,7 @@ ADDR = 'Гродненский район, Подлабенский сельсо
 LAT = '53.628315'
 LON = '23.704986'
 ROUTE = f'https://yandex.by/maps/?rtext=~{LAT},{LON}&amp;rtt=auto'
-MAPFRAME = f'https://yandex.by/map-widget/v1/?ll={LON}%2C{LAT}&amp;z=17&amp;ol=biz&amp;oid=1771540135'
+MAPFRAME = f'https://yandex.by/map-widget/v1/?ll=23.760000%2C53.650000&amp;z=11&amp;l=map&amp;pt={LON}%2C{LAT}%2Cpm2ywl'
 
 WORKS = [
     dict(id='hyundai', slug='rabota-hyundai-lobovoy-udar', brand='Hyundai', h='Восстановление Hyundai после лобового удара',
