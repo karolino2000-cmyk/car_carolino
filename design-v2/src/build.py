@@ -20,8 +20,8 @@ AREA=[{"@type":"City","name":"Гродно"},{"@type":"AdministrativeArea","name
 ORG_ID,SHOP_ID,SITE_ID,CONTACT_ID,CATALOG_ID=BASE+"#organization",BASE+"#autoservice",BASE+"#website",BASE+"#contact",BASE+"#catalog"
 ORG,SHOP,SITE={"@id":ORG_ID},{"@id":SHOP_ID},{"@id":SITE_ID}
 HOURS=[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"09:00","closes":"19:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Saturday","opens":"09:00","closes":"14:00"}]
-ADDRESS={"@type":"PostalAddress","streetAddress":"д. Каролино, 60а","addressLocality":"Гродненский район","addressRegion":"Гродненская область","addressCountry":"BY"}
-GEO={"@type":"GeoCoordinates","latitude":53.6284143,"longitude":23.7050005}
+ADDRESS={"@type":"PostalAddress","streetAddress":"д. Каролино, 60А","addressLocality":"Гродненский район, Подлабенский сельсовет","addressRegion":"Гродненская область","addressCountry":"BY"}
+GEO={"@type":"GeoCoordinates","latitude":53.628315,"longitude":23.704986}
 CONTACT={"@type":"ContactPoint","@id":CONTACT_ID,"telephone":TEL,"email":MAIL,"contactType":"customer service","areaServed":"BY","availableLanguage":["Russian"],"hoursAvailable":HOURS}
 ORGANIZATION={"@type":"Organization","@id":ORG_ID,"name":"ООО «АЦГ»","legalName":"ООО «АЦГ»","alternateName":"ACG","url":BASE,"logo":{"@type":"ImageObject","@id":BASE+"#logo","url":BASE+"img/logo-acg.png","contentUrl":BASE+"img/logo-acg.png","caption":"ACG"},"email":MAIL,"telephone":TEL,"taxID":"590720306","address":ADDRESS,"contactPoint":{"@id":CONTACT_ID},"sameAs":[YMAP]}
 AUTOSERVICE={"@type":["AutoRepair","AutoBodyShop","LocalBusiness"],"@id":SHOP_ID,"name":"ACG","url":BASE,"image":BASE+"img/og.jpg","logo":{"@id":BASE+"#logo"},"telephone":TEL,"email":MAIL,"description":"Автосервис ACG восстанавливает автомобили после ДТП: кузовной ремонт, геометрия кузова на стапеле, покраска, ремонт по страховке. Более 20 лет работы.","address":ADDRESS,"geo":GEO,"areaServed":AREA,"hasMap":YMAP,"openingHoursSpecification":HOURS,"parentOrganization":ORG,"contactPoint":{"@id":CONTACT_ID},"knowsAbout":["ремонт автомобилей после ДТП","ремонт автомобилей по страховке","восстановление геометрии кузова","ремонт по автогражданке","ремонт по КАСКО"],"hasOfferCatalog":{"@id":CATALOG_ID},"sameAs":[YMAP]}
@@ -154,7 +154,7 @@ slugs=['']+[f'{k}.html' for k in (*SERVICES,*[n for n in NEW],*[w['slug'] for w 
 (OUT/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{BASE}{p}</loc><lastmod>{TODAY}</lastmod></url>\n' for p in slugs)+'</urlset>\n')
 shutil.copy(SRC/'robots.txt',OUT/'robots.txt')
 (OUT/'llms.txt').write_text(f'''# ACG | автосервис в Каролино, Гродненский район
-> ООО «АЦГ», УНП 590720306. Восстановление автомобилей после ДТП и ремонт по страховке. Более 20 лет работы. Адрес: д. Каролино, 60а, в 2 км от Гродно. Телефон: {PHONE}. Почта: {MAIL}. Часы: Пн–Пт 9:00–19:00, Сб 9:00–14:00, Вс выходной.
+> ООО «АЦГ», УНП 590720306. Восстановление автомобилей после ДТП и ремонт по страховке. Более 20 лет работы. Адрес: {ADDR}, в 2 км от Гродно. Телефон: {PHONE}. Почта: {MAIL}. Часы: Пн–Пт 9:00–19:00, Сб 9:00–14:00, Вс выходной.
 
 Этот файл — дополнительная справка для систем, которые его читают. Основной источник — HTML-страницы сайта. Цены ниже предварительные; окончательную стоимость называют после осмотра.
 
@@ -175,7 +175,7 @@ shutil.copy(SRC/'robots.txt',OUT/'robots.txt')
 
 ## Контакты
 - Карта: {YMAP}
-- Координаты: 53.6284143, 23.7050005
+- Координаты: {LAT}, {LON}
 ''')
 (OUT/'.htaccess').write_text('''# carolino.by: редиректы, 404 и защита служебных файлов.
 # Перед Apache может стоять nginx. Если хостинг не передаёт X-Forwarded-Proto,
