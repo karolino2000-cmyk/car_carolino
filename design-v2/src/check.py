@@ -49,7 +49,7 @@ for n,s in sorted(pages.items()):
     if n.startswith('rabota-') and not {'Article','ImageObject'}<=found: err(n,'нет Article или ImageObject')
     if n=='kuzovnoy-remont.html' and 'UnitPriceSpecification' not in found: err(n,'нет UnitPriceSpecification')
     ld=[(q['name'],q['acceptedAnswer']['text']) for f in g if f['@type']=='FAQPage' for q in f['mainEntity']]
-    vis=[(a,plain(b)) for a,b in re.findall(r'<summary>(.*?)</summary><p>(.*?)</p>',s,re.S)]
+    vis=[(a,plain(b)) for a,b in re.findall(r'<summary>(.*?)</summary><div class="faq__body"><p>(.*?)</p></div>',s,re.S)]
     if ld!=vis: err(n,'FAQ')
     if len(ids[n])!=len(set(ids[n])): err(n,'дубли id')
     for h in re.findall(r'href="([^"]+)"',s):

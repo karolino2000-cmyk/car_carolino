@@ -22,15 +22,15 @@ def quick():
 
 # зона, вкладка, заголовок, текст, пункты, ссылка, текст заявки
 DAMAGE = [
-    ('front', 'Перед', 'Что ремонтируют после удара в переднюю часть?', 'Снаружи видны бампер, капот и фары. Под ними могли пострадать лонжероны, радиаторы и контур кондиционера.', [
+    ('front', 'Перед', 'Ремонт после удара спереди', 'Снаружи видны бампер, капот и фары. Под ними могли пострадать лонжероны, радиаторы и контур кондиционера.', [
      'Дефектовка со снятием повреждённых деталей', 'Проверка геометрии кузова', 'Ремонт или замена деталей, покраска'], (hy['slug']+'.html', 'Как мы восстановили Hyundai'), 'Повреждена передняя часть.'),
-    ('glass', 'Стекло', 'Что делать при трещине или сколе на лобовом стекле?', 'Подбираем стекло под модель: с датчиками, обогревом и креплением зеркала. После вклейки проверяем герметичность.',
+    ('glass', 'Стекло', 'Трещина или скол на лобовом стекле', 'Подбираем стекло под модель: с датчиками, обогревом и креплением зеркала. После вклейки проверяем герметичность.',
         ['Демонтаж старого стекла', 'Подготовка проёма и вклейка', 'Проверка посадки и герметичности'], ('zamena-lobovogo-stekla.html', 'Замена лобового стекла'), 'Повреждено лобовое стекло.'),
-    ('side', 'Бок', 'Как ремонтируют удар в дверь, крыло или порог?', 'Если двери закрываются с усилием или зазоры стали разными, мог сместиться проём. Это проверяют замером контрольных точек.', [
+    ('side', 'Бок', 'Удар в дверь, крыло или порог', 'Если двери закрываются с усилием или зазоры стали разными, мог сместиться проём. Это проверяют замером контрольных точек.', [
         'Рихтовка или замена двери, крыла, порога', 'Восстановление проёма, если он смещён', 'Покраска с подбором оттенка'], ('kuzovnoy-remont.html', 'Кузовной ремонт'), 'Повреждена боковая часть.'),
-    ('rear', 'Зад', 'Что проверяют после удара сзади?', 'За бампером и крышкой багажника могут скрываться деформация кузова и смещённые крепления.', [
+    ('rear', 'Зад', 'Проверка после удара сзади', 'За бампером и крышкой багажника могут скрываться деформация кузова и смещённые крепления.', [
         'Восстановление геометрии кузова', 'Замена повреждённых деталей', 'Покраска задней части'], (to['slug']+'.html', 'Как мы восстановили Toyota'), 'Повреждена задняя часть.'),
-    ('paint', 'Краска', 'Когда нужна полировка, а когда покраска детали?', 'Мелкие риски убирает полировка. Если царапина дошла до грунта, нужна локальная покраска или покраска детали.', [
+    ('paint', 'Краска', 'Полировка или покраска детали', 'Мелкие риски убирает полировка. Если царапина дошла до грунта, нужна локальная покраска или покраска детали.', [
         'Оценка состояния лака', 'Полировка или локальная покраска', 'Подбор цвета под фактический оттенок'], ('pokraska-avtomobilya.html', 'Покраска автомобиля'), 'Царапины или повреждения краски.'),
 ]
 CAR = '''<svg viewBox="0 0 260 520" role="img" aria-label="Схема автомобиля, вид сверху. Выберите повреждённую часть">
@@ -67,7 +67,7 @@ ROAD = [('Оформление ДТП', 'Справка ГАИ или извещ
 def road():
     li = ''.join(
         f'<li{" class=is-acg" if a else ""}><strong>{t}</strong>{d}</li>' for t, d, a in ROAD)
-    return f'''<div class="road"><div class="road__head"><h2>Как проходит страховой случай после ДТП?</h2><div><p>В большинстве случаев по автогражданке укладываемся в сумму, которую выплачивает страховая. Со страховыми работаем по договорам, скрытые повреждения фиксируем до начала ремонта. Порядок, документы и отличие КАСКО от автогражданки собраны на странице <a href="remont-po-strahovke.html">ремонта авто по страховке</a>.</p></div></div>
+    return f'''<div class="road"><div class="road__head"><h2>Страховой случай после ДТП</h2><div><p>В большинстве случаев по автогражданке укладываемся в сумму, которую выплачивает страховая. Со страховыми работаем по договорам, скрытые повреждения фиксируем до начала ремонта. Порядок, документы и отличие КАСКО от автогражданки собраны на странице <a href="remont-po-strahovke.html">ремонта авто по страховке</a>.</p></div></div>
 <ol class="road__list">{li}</ol><p class="road__key">Белым отмечено то, что делаем мы</p>
 <div class="actions" style="margin-top:28px"><a class="btn" href="#ocenka" data-insurance="нужна консультация">Спросить о своём случае</a><a class="btn btn--line" href="remont-po-strahovke.html">Порядок, документы, износ</a></div></div>'''
 
@@ -157,20 +157,35 @@ def reviews():
         r.get('demo') for r in REVIEWS) else ''
     slider = demo+f'''<div class="rev" data-slider><div class="rev__viewport" tabindex="0" aria-label="Отзывы, листайте"><ul class="rev__track">{"".join(review_card(r) for r in REVIEWS)}</ul></div>
 <div class="rev__nav"><button class="rev__arrow" type="button" data-dir="-1" aria-label="Предыдущие отзывы"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg></button><div class="rev__dots" role="group" aria-label="Страницы отзывов"></div><button class="rev__arrow" type="button" data-dir="1" aria-label="Следующие отзывы"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m7.5 4 6 6-6 6"/></svg></button></div></div>''' if REVIEWS else ''
-    return f'<div class="block__head"><h2>Какие отзывы оставляют клиенты о ремонте в ACG?</h2></div>{slider}'
+    return f'<div class="block__head"><h2>Отзывы клиентов</h2></div>{slider}'
 
 
 STAGES = [('Диагностика', 'Определяем сложность повреждений, ищем скрытые.'), ('Кузовные работы', 'Сварка, арматурные работы, рихтовка, геометрия кузова.'), ('Подготовка', 'Зачищаем, обезжириваем, грунтуем для защиты от коррозии.'),
           ('Покраска', 'Подбираем краску на компьютере и красим.'), ('Лак и переходы', 'Покрываем лаком, убираем напыл, доводим цвет до однородного.'), ('Защитная полировка', 'По согласованию с вами.')]
 
+# Иконки этапов: осмотр, кузов, подготовка, покраска, лак, полировка.
+STAGE_ICONS = [
+    '<circle cx="10.5" cy="10.5" r="6"/><path d="m15.2 15.2 4.8 4.8"/>',
+    '<path d="M3.5 14.5h17"/><path d="M5 14.5 6.6 9.2A2 2 0 0 1 8.5 8h7a2 2 0 0 1 1.9 1.2L19 14.5"/><circle cx="7.5" cy="16.6" r="1.6"/><circle cx="16.5" cy="16.6" r="1.6"/>',
+    '<path d="M12 3.5 3.5 8 12 12.5 20.5 8Z"/><path d="m3.5 12 8.5 4.5L20.5 12"/><path d="m3.5 16 8.5 4.5L20.5 16"/>',
+    '<rect x="8" y="8.5" width="8" height="12" rx="1.6"/><path d="M10 8.5V6.2h4v2.3M12 3.4v1.6M15.2 4.6h3.2M16.8 3.2v2.8"/>',
+    '<path d="M12 3.2c2.8 4.2 6.2 7 6.2 10.4a6.2 6.2 0 1 1-12.4 0C5.8 10.2 9.2 7.4 12 3.2Z"/><path d="M9.2 14.2c.4 1.6 1.6 2.6 3.2 2.8"/>',
+    '<path d="M12 2.8 13.3 8 18.5 9.3 13.3 10.6 12 15.8 10.7 10.6 5.5 9.3 10.7 8Z"/><path d="M18.2 14.2 18.8 16.4 21 17 18.8 17.6 18.2 19.8 17.6 17.6 15.4 17 17.6 16.4Z"/>',
+]
+
+
+def stage_icon(d):
+    return f'<span class="nums__ic" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">{d}</svg></span>'
+
 
 def nums(items):
-    li = ''.join(f'<li{" class=is-hot" if i == 1 else ""}><span class="nums__n" aria-hidden="true">{i+1:02d}</span><strong>{t}</strong>{d}</li>' for i, (t, d) in enumerate(items))
+    li = ''.join(
+        f'<li><span class="nums__top"><span class="nums__n" aria-hidden="true">{i+1:02d}</span>{stage_icon(STAGE_ICONS[i])}</span><strong>{t}</strong><span class="nums__d">{d}</span></li>' for i, (t, d) in enumerate(items))
     return f'<ol class="nums">{li}</ol>'
 
 
 def promo():
-    return f'''<div class="promo"><div class="promo__text"><h2>Когда проверяют подвеску после ДТП?</h2><p>Бесплатная диагностика подвески при условии ремонта у нас. После удара подвеску стоит проверить вместе с кузовом.</p>
+    return f'''<div class="promo"><div class="promo__text"><h2>Диагностика подвески после ДТП</h2><p>Бесплатная диагностика подвески при условии ремонта у нас. После удара подвеску стоит проверить вместе с кузовом.</p>
 <a class="promo__phone" href="tel:{TEL}">{PHONE}</a><div class="actions"><a class="btn" href="#ocenka" data-fill="Интересует бесплатная диагностика подвески при ремонте.">Записаться</a></div></div>{img('stapel', PHOTO_ALT['stapel'], 'promo__photo', '(max-width:760px) 100vw, 40vw')}</div>'''
 
 
@@ -179,16 +194,16 @@ def home_body(section, head):
 <p class="hero__lead">Автосервис ACG в Каролино восстанавливает автомобили после аварии: дефектовка, стапель, кузов и покраска. Более 20 лет работы. Ремонт по КАСКО и автогражданке описан на странице ремонта авто по страховке.</p>
 {quick()}</div>
 <div class="hero__frame">{compare(hy, True)}<p class="compare-note"><a href="{hy['slug']}.html">Hyundai после лобового удара: ремонт занял 13 дней</a></p></div></div><div class="wrap"><ul class="facts"><li><svg class="facts__ic" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/></svg><strong>Более 20 лет работы</strong>Берёмся за сложные случаи после аварий</li><li><svg class="facts__ic" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg><strong>Договоры со страховыми</strong>КАСКО и автогражданка</li><li><svg class="facts__ic" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5a4 4 0 0 0 4.9 4.9L21 12l-9 9-3-3 9-9-1.6-1.6a4 4 0 0 0-4.9-4.9L14 5"/></svg><strong>Работаем на стапеле</strong>Возвращаем размеры кузова</li><li><svg class="facts__ic" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><strong>Гарантия</strong>На все виды услуг</li></ul></div></section>
-{section(head('Какие повреждения проверяют после ДТП?', 'Нажмите на часть машины: покажем, что проверить и как это ремонтируют.')+damage())}
-{section(head('Какие автомобили восстановили после ДТП?')+works(), 'block--dark', 'gallery')}
+{section(head('Повреждения после ДТП', 'Нажмите на часть машины: покажем, что проверить и как это ремонтируют.')+damage())}
+{section(head('Примеры восстановления после ДТП')+works(), 'block--dark', 'gallery')}
 {section(road(), '', 'strahovka')}
-{section(head('Какие услуги и цены на кузовной ремонт после ДТП?')+tiles(), '', 'services')}
-{section(head('Чем ремонт в ACG отличается от гаражного ремонта?')+versus(), 'block--why')}
-{section(head('Как восстанавливают автомобиль после ДТП в Гродно?', 'Шесть этапов, через которые проходит машина после ДТП. Скрытые повреждения ищем на первом, до начала работ.')+nums(STAGES))}
+{section(head('Услуги и цены')+tiles(), '', 'services')}
+{section(head('Отличие от гаражного ремонта')+versus(), 'block--why')}
+{section(head('Как восстанавливают автомобиль после ДТП', 'Шесть этапов, через которые проходит машина после ДТП. Скрытые повреждения ищем на первом, до начала работ.')+nums(STAGES))}
 {section(promo(), '', 'stock')}
-{section(f"""<div class="about"><div><h2>Кто ремонтирует автомобили после ДТП в Каролино?</h2><p style="margin-top:22px">Автосервис ООО «АЦГ» работает более 20 лет. Не экономим на запчастях, используем качественные материалы и берёмся за сложные случаи. Ремонтируем автомобили любого года выпуска.</p><p>После ДТП сначала ищем скрытые повреждения, при необходимости возвращаем геометрию кузова на стапеле, считаем работы по нормативам изготовителя в AudaTex и подбираем цвет на компьютере.</p><p>Мы находимся в деревне Каролино Гродненского района, в 2 км от города. Если нужен ремонт по КАСКО или автогражданке, откройте страницу <a href="remont-po-strahovke.html">ремонта авто по страховке</a>.</p></div>
-<div><h2>Какая оценка у автосервиса ACG в Google?</h2><div class="rating"><b>4,6</b><span>оценка в Google, 61 отзыв<br>на 16 декабря 2026 года</span></div><div class="actions"><a class="btn" href="{GMAP}" target="_blank" rel="noopener">Google</a><a class="btn btn--line" href="{YMAP}" target="_blank" rel="noopener">Яндекс</a><a class="btn btn--line" href="{REVIEW_URL}" target="_blank" rel="noopener">Оставить отзыв</a></div></div></div>""", '', 'about')}
+{section(f"""<div class="about"><div><h2>О компании ACG</h2><p style="margin-top:22px">Автосервис ООО «АЦГ» работает более 20 лет. Не экономим на запчастях, используем качественные материалы и берёмся за сложные случаи. Ремонтируем автомобили любого года выпуска.</p><p>После ДТП сначала ищем скрытые повреждения, при необходимости возвращаем геометрию кузова на стапеле, считаем работы по нормативам изготовителя в AudaTex и подбираем цвет на компьютере.</p><p>Мы находимся в деревне Каролино Гродненского района, в 2 км от города. Если нужен ремонт по КАСКО или автогражданке, откройте страницу <a href="remont-po-strahovke.html">ремонта авто по страховке</a>.</p></div>
+<div><h2>Отзывы наших клиентов</h2><div class="rating"><b>4,6</b><span>оценка в Google, 61 отзыв<br>на 16 декабря 2026 года</span></div><div class="actions actions--reviews"><a class="btn" href="{GMAP}" target="_blank" rel="noopener">Google</a><a class="btn btn--line" href="{YMAP}" target="_blank" rel="noopener">Яндекс</a><a class="btn btn--line" href="{REVIEW_URL}" target="_blank" rel="noopener">Оставить отзыв</a></div></div></div>""", '', 'about')}
 {section(reviews(), '', 'otzyvy') if REVIEWS else ''}
-{section(f"""<div class="faq-grid"><div class="block__head" style="margin:0"><h2>Какие вопросы чаще задают о ремонте после ДТП в Гродно?</h2><p>Не нашли ответ? Позвоните: <a class="nowrap" href="tel:{TEL}">{PHONE}</a></p></div>{faq(HOME_FAQ)}</div>""", '', 'faq')}
+{section(f"""<div class="faq-grid"><div class="block__head" style="margin:0"><h2>Частые вопросы</h2><p>Не нашли ответ? Позвоните: <a class="nowrap" href="tel:{TEL}">{PHONE}</a></p></div>{faq(HOME_FAQ)}</div>""", '', 'faq')}
 {quote('Ремонт авто после ДТП')}
-{section(f"""<div class="contacts"><div><h2>Где находится автосервис ACG рядом с Гродно?</h2><dl class="spec"><div><dt>Телефон</dt><dd><a href="tel:{TEL}">{PHONE}</a></dd></div><div><dt>Адрес</dt><dd>Гродненский район, д. Каролино, 60а. 2 км от Гродно</dd></div><div><dt>Время работы</dt><dd>Пн–Пт 9:00–19:00, Сб 9:00–14:00, Вс выходной</dd></div><div><dt>Почта</dt><dd><a href="mailto:{MAIL}">{MAIL}</a></dd></div></dl><a class="btn" href="https://yandex.by/maps/?rtext=~53.6284143,23.7050005&amp;rtt=auto" target="_blank" rel="noopener" data-goal="route_click">Построить маршрут</a></div><div class="map is-on"><iframe src="{MAPFRAME}" title="ACG на Яндекс Картах: Гродненский район, д. Каролино, 60а" loading="lazy" allowfullscreen></iframe></div></div>""", 'block--dark', 'contacts')}'''
+{section(f"""<div class="contacts"><div><h2>Контакты</h2><dl class="spec"><div><dt>Телефон</dt><dd><a href="tel:{TEL}">{PHONE}</a></dd></div><div><dt>Адрес</dt><dd>Гродненский район, д. Каролино, 60а. 2 км от Гродно</dd></div><div><dt>Время работы</dt><dd>Пн–Пт 9:00–19:00, Сб 9:00–14:00, Вс выходной</dd></div><div><dt>Почта</dt><dd><a href="mailto:{MAIL}">{MAIL}</a></dd></div></dl><a class="btn" href="https://yandex.by/maps/?rtext=~53.6284143,23.7050005&amp;rtt=auto" target="_blank" rel="noopener" data-goal="route_click">Построить маршрут</a></div><div class="map is-on"><iframe src="{MAPFRAME}" title="ACG на Яндекс Картах: Гродненский район, д. Каролино, 60а" loading="lazy" allowfullscreen></iframe></div></div>""", 'block--dark', 'contacts')}'''

@@ -23,7 +23,7 @@ def work(w,level='h3'):
 
 PRICE_NOTE=f'<p class="price-note">{PRICE_FINAL} Часть повреждений после ДТП скрыта за бампером, крыльями и обшивкой. По фото даём предварительную оценку.</p>'
 
-def faq(items): return '<div class="faq">'+''.join(f'<details{" open" if i==0 else ""}><summary>{q}</summary><p>{a}</p></details>' for i,(q,a) in enumerate(items))+'</div>'
+def faq(items): return '<div class="faq">'+''.join(f'<details{" open" if i==0 else ""}><summary>{q}</summary><div class="faq__body"><p>{a}</p></div></details>' for i,(q,a) in enumerate(items))+'</div>'
 def steps(items,cls=''): return f'<ol class="steps {cls}">'+''.join(f'<li><strong>{t}</strong>{d}</li>' for t,d in items)+'</ol>'
 
 def form(pos,insurance=True):
@@ -43,7 +43,7 @@ def form(pos,insurance=True):
 <button class="btn btn--yellow" type="submit"><span class="btn__spin" aria-hidden="true"></span><span class="btn__text">Отправить на оценку</span></button>
 <p class="form__status" role="status" aria-live="polite"></p>
 </form>'''
-def quote(pos,h='Как оценить ремонт после ДТП по фото?',p='Пришлите фото повреждений. Посмотрим, перезвоним и назовём предварительную стоимость.'):
+def quote(pos,h='Оценка ремонта по фото',p='Пришлите фото повреждений. Посмотрим, перезвоним и назовём предварительную стоимость.'):
     return f'''<section class="block" id="ocenka"><div class="wrap"><div class="quote"><div class="quote__main"><h2>{h}</h2><p class="quote__lead">{p}</p>{form(pos)}</div>
 <div class="quote__side">{img('kuzov',PHOTO_ALT['kuzov'],'quote__photo','(max-width:760px) 100vw, 40vw')}<div class="quote__card"><p>Если ремонт по страховке, приложите акт осмотра: сверим его с повреждениями и подскажем порядок действий.</p>
 <p>Или позвоните: <a class="nowrap" href="tel:{TEL}"><strong>{PHONE}</strong></a></p><div class="actions" data-messengers data-class="btn btn--light" hidden></div></div></div></div></div></section>'''
