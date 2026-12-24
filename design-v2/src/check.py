@@ -84,4 +84,11 @@ for bot in ('Googlebot','OAI-SearchBot','PerplexityBot','YandexBot','Bingbot','Y
 if 'Disallow: /mail.php' not in robots or 'Sitemap: https://carolino.by/sitemap.xml' not in robots: err('robots без служебных запретов или sitemap')
 if 'ErrorDocument 404 /404.html' not in ht or 'carolino.by' not in ht: err('htaccess')
 if 'Ремонт авто по страховке' not in llms or 'Каролино' not in llms: err('llms.txt')
+if 'Сб 9' in llms or '80 BYN' in llms or 'Автосервис ACG (ООО «АЦГ»)' not in llms: err('llms: название, стекло или график')
+for n,s in pages.items():
+    if 'Сб 9:00–14:00' in s or 'субботу с 9:00 до 14:00' in s: err(n,'старый график субботы')
+    if '"Saturday"' in s: err(n,'суббота осталась в Schema.org')
+    if 'Автосервис ACG (ООО «АЦГ»)' not in s: err(n,'нет единого названия')
+if 'от 110 BYN' not in pages['index.html'] or 'от 110 BYN' not in pages['zamena-lobovogo-stekla.html']: err('стекло не от 110 BYN')
+if 'Сб–Вс' not in pages['index.html']: err('контакты без выходных')
 print('ошибок:',bad); sys.exit(bool(bad))
